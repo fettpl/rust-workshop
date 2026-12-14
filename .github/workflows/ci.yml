@@ -32,7 +32,7 @@ jobs:
           check-latest: true
           cache: npm
       # Verified upstream commit 683b588c487a69d01f6c6ddf40f036ff682cc2c8 via GitHub on 2026-10-24.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: rustfmt, clippy
@@ -242,7 +242,7 @@ jobs:
           check-latest: true
           cache: npm
       # Verified upstream commit 683b588c487a69d01f6c6ddf40f036ff682cc2c8 via GitHub on 2026-10-24.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.85.0
           components: rustfmt, clippy
@@ -344,12 +344,12 @@ jobs:
           check-latest: true
           cache: npm
       # Verified upstream commit 683b588c487a69d01f6c6ddf40f036ff682cc2c8 via GitHub on 2026-10-24.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: nightly-2026-08-08
           components: rustfmt
       # The stable regression and MSRV replay are pinned independently from nightly instrumentation.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.85.0
       - name: Install cargo-fuzz with the pinned nightly
@@ -390,7 +390,7 @@ jobs:
             sudo apt-get install --yes valgrind
           fi
       # Verified upstream commit 683b588c487a69d01f6c6ddf40f036ff682cc2c8 via GitHub on 2026-10-24.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: rustfmt, clippy
@@ -438,7 +438,7 @@ jobs:
           node-version: 22
           check-latest: true
           cache: npm
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: ${{ matrix.toolchain }}
           components: rustfmt, clippy
@@ -513,15 +513,15 @@ jobs:
           df -Pk "$workspace"
       # Upstream rust-toolchain commit 683b588c487a69d01f6c6ddf40f036ff682cc2c8 verified via GitHub on 2026-10-24; action runtime is unchanged.
       # The date is pinned because Miri is coupled to its nightly compiler.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.85.0
           components: rustfmt, clippy
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: nightly-2026-08-08
           components: miri, rust-src
@@ -662,7 +662,7 @@ jobs:
           node-version: 22
           check-latest: true
           cache: npm
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: ${{ matrix.toolchain }}
           components: rustfmt, clippy${{ matrix.mode == 'miri' && ', miri, rust-src' || '' }}
