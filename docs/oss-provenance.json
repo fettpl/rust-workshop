@@ -1185,12 +1185,12 @@
     },
     {
       "path": "src/content/learning-context.test.ts",
-      "sha256": "e9e40a62d2fd7c43dd9615b54c7a95ea915efb1f1788a25e0be77a914a331f2c",
+      "sha256": "d32184f3108aa01d2785e090efaf168fc13a4a82de0806d45eff1e9b82a312ef",
       "group": "course"
     },
     {
       "path": "src/content/learning-context.ts",
-      "sha256": "134903d4e88ffc425433093be2112389d16641f0fcf05edbac3f5304d26dff90",
+      "sha256": "00738395391aeff53f5e73a85eefda76697a99f6f95053bd47b6cdc03a87ed18",
       "group": "course"
     },
     {
