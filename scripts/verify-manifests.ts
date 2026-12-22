@@ -1,7 +1,7 @@
 /** Only fixed repository-authored TOML is passed to Cargo; no paths or source arguments. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { lessons, reviewExercises } from "../src/content/course";
@@ -112,12 +112,15 @@ function verifyFeatureObservation() {
     "src/lib.rs",
     "// Fixed authored feature observation target.\n",
   );
-  // Seed the real Cargo-generated closure; Cargo updates only the fixture's own package.
-  const lock = frameProtocolPackage.files.find(
-    (file) => file.path === "Cargo.lock",
+  // Regenerating a lock offline discards the seed and depends on whatever
+  // happens to be cached. Use the reviewed graph for this exact lesson.
+  const fixture = new URL("./fixtures/feature-observation/", import.meta.url);
+  assert.equal(
+    observation.code,
+    readFileSync(new URL("Cargo.toml", fixture), "utf8"),
+    "Update the feature observation fixture alongside its authored manifest",
   );
-  assert(lock);
-  put(directory, "Cargo.lock", lock.solution ?? lock.starter);
+  put(directory, "Cargo.lock", readFileSync(new URL("Cargo.lock", fixture), "utf8"));
   const run = (arguments_: string[]) => {
     const result = spawnSync(binary, [...prefix, ...arguments_], {
       cwd: directory,
@@ -129,7 +132,6 @@ function verifyFeatureObservation() {
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   };
-  run(["generate-lockfile", "--offline"]);
   const normal = run([
     "tree",
     "-e",

@@ -52,6 +52,12 @@ export type ReviewExerciseResolution =
 export type ReviewOrigin = "due" | "practice";
 export type ReviewSelection = "short" | "extended";
 
+/** Persisted event kind emitted by the review UI for an authored exercise. */
+export function reviewEventKind(step: LessonStep): EvidenceEvent["kind"] {
+  if (step.reviewPurpose === "practice-probe") return "exposure";
+  return step.evaluator?.kind === "rubric" ? "self-rating" : "recall";
+}
+
 /** Exact current source lookup; review UUIDs identify sessions, never task families. */
 function currentStep(lessonId: string, stepId: string): LessonStep | undefined {
   if (lessonId === "review") {
@@ -155,6 +161,19 @@ export const courseEvidencePolicy = {
   definitionForEvent: (event: EvidenceEvent) => {
     const step = currentStep(event.lessonId, event.stepId);
     const definition = step?.evidence;
+    // Review submissions have one journal event format regardless of the
+    // exercise's evidence class. Coding reviews emit `recall` from the UI;
+    // rubric reviews emit `self-rating`, and practice probes emit `exposure`.
+    // The authored evidenceKind still describes the exercise, but must not be
+    // used as the persisted review-event contract.
+    const expectedKind =
+      event.lessonId === "review"
+        ? step === undefined
+          ? undefined
+          : reviewEventKind(step)
+        : step?.evaluator?.kind === "rubric"
+          ? "self-rating"
+          : step?.evidenceKind;
     if (
       step?.reviewPurpose === "practice-probe" &&
       (event.kind !== "exposure" || event.delayed !== false)
@@ -164,10 +183,7 @@ export const courseEvidencePolicy = {
       !step ||
       !definition ||
       ((event.evaluator !== step.evaluator?.kind ||
-        event.kind !==
-          (step.evaluator?.kind === "rubric"
-            ? "self-rating"
-            : step.evidenceKind)) &&
+        event.kind !== expectedKind) &&
         !isHistoricalAnswerReview(event, step)) ||
       event.evidenceVersion !== definition.version ||
       event.conceptIds.length !== definition.conceptIds.length ||

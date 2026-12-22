@@ -24,6 +24,7 @@ import {
   reviewExerciseIdForSelection,
   reviewPurposeForExercise,
   reviewExerciseIdForOrigin,
+  reviewEventKind,
 } from "./learning-context";
 import type { EvidenceEvent, ProjectPackage, UserState } from "@/domain/types";
 import { DAY, independentCodingTaskIds, moduleGate } from "@/engine/learning";
@@ -265,6 +266,147 @@ function reviewEvent(
     ...overrides,
   });
 }
+
+const versionedCodingReviewIds = [
+  "from-owned-conversions",
+  "asref-borrowed-views",
+  "nested-pattern-matching",
+] as const;
+
+function versionedCodingReviewEvent(
+  conceptId: (typeof versionedCodingReviewIds)[number],
+  at: number,
+  overrides: Partial<EvidenceEvent> = {},
+): EvidenceEvent {
+  const step = reviewExercises[conceptId];
+  return reviewEvent(at, {
+    stepId: `${step.id}:session-a`,
+    ...evidenceForReview(conceptId, step),
+    gate: false,
+    ...overrides,
+  });
+}
+
+describe("review event contracts", () => {
+  for (const registry of [reviewExercises, shortReviewExercises, delayedReviewExercises]) {
+    for (const [conceptId, step] of Object.entries(registry)) {
+      if (!step.evidence) continue;
+      it(`accepts the UI event for ${step.id} (v${step.evidence.version})`, () => {
+        const probe = step.reviewPurpose === "practice-probe";
+        const event = reviewEvent(9_000, {
+          stepId: `${step.id}:session-a`,
+          ...evidenceForReview(conceptId, step),
+          kind: reviewEventKind(step),
+          evaluator: step.evaluator!.kind,
+          delayed: !probe,
+          gate: false,
+        });
+        expect(event.kind).toBe(
+          probe ? "exposure" : step.evaluator?.kind === "rubric" ? "self-rating" : "recall",
+        );
+        expect(courseEvidencePolicy.definitionForEvent(event)).toEqual(step.evidence);
+        if (probe) {
+          expect(
+            courseEvidencePolicy.definitionForEvent({ ...event, delayed: true }),
+          ).toBeUndefined();
+        }
+      });
+    }
+  }
+
+  it.each(versionedCodingReviewIds)(
+    "accepts the UI recall event contract for the versioned %s review",
+    (conceptId) => {
+      const step = reviewExercises[conceptId];
+      const event = versionedCodingReviewEvent(conceptId, 10_000);
+      expect(step.evidence?.version).toBe(2);
+      expect(step.evaluator?.kind).toBe("tests");
+      expect(step.evidenceKind).not.toBe("recall");
+      expect(courseEvidencePolicy.definitionForEvent(event)).toEqual(
+        step.evidence,
+      );
+    },
+  );
+
+  it.each(versionedCodingReviewIds)(
+    "schedules due success and failure, records assistance without coding credit, and does not advance early practice for %s",
+    (conceptId) => {
+      const dueAt = 10_000;
+      const intervalDays = 2;
+      const state = createInitialState();
+      state.review = [
+        {
+          conceptId,
+          dueAt,
+          intervalDays,
+          attempts: 1,
+          reason: "scheduled",
+        },
+      ];
+
+      const success = recordCourseEvidence(
+        state,
+        versionedCodingReviewEvent(conceptId, dueAt + 1),
+      );
+      expect(success.review[0].dueAt).toBe(dueAt + 1 + intervalDays * day);
+
+      const failure = recordCourseEvidence(
+        state,
+        versionedCodingReviewEvent(conceptId, dueAt + 2, { passed: false }),
+      );
+      expect(failure.review[0].dueAt).toBe(dueAt);
+
+      const assisted = recordCourseEvidence(
+        state,
+        versionedCodingReviewEvent(conceptId, dueAt + 3, { hints: 1 }),
+      );
+      expect(assisted.review[0].dueAt).toBe(dueAt + 3 + intervalDays * day);
+      expect(independentCodingTaskIds(assisted, conceptId, courseEvidencePolicy)).toEqual(
+        [],
+      );
+
+      const early = recordCourseEvidence(
+        {
+          ...state,
+          review: [{ ...state.review[0], dueAt: dueAt + day }],
+        },
+        versionedCodingReviewEvent(conceptId, dueAt + 4, { delayed: false }),
+      );
+      expect(early.review[0].dueAt).toBe(dueAt + day);
+    },
+  );
+
+  it.each(versionedCodingReviewIds)(
+    "preserves prior imported review events and does not manufacture primary credit on restart for %s",
+    (conceptId) => {
+      const prior = versionedCodingReviewEvent(conceptId, 20_000, {
+        id: `imported/${conceptId}`,
+      });
+      const importedState = createInitialState();
+      importedState.events = [prior];
+      importedState.review = [
+        {
+          conceptId,
+          dueAt: 20_000,
+          intervalDays: 1,
+          attempts: 1,
+          reason: "imported",
+        },
+      ];
+      const imported = importState(exportState(importedState));
+      const restarted = recordCourseEvidence(imported, prior);
+      expect(restarted).toBe(imported);
+      expect(restarted.events).toEqual([prior]);
+      expect(independentCodingTaskIds(restarted, conceptId, courseEvidencePolicy)).toEqual(
+        [],
+      );
+      expect(courseEvidenceSummary(restarted, conceptId).qualifyingCodingTasks).toBe(
+        0,
+      );
+    },
+  );
+});
+
 describe("current authored ownership evidence", () => {
   it("emits exact lesson metadata only for submissions with an uncalibrated fallback", () => {
     const lesson = lessons.find((item) => item.id === "move-copy-discovery")!;

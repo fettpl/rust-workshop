@@ -36,11 +36,14 @@ obecnie 22.23.4 dla Node 22. Zapisz faktycznie zainstalowaną wersję.
 Zadanie kwalifikuje stabilne `rustup`, `rustc`, `rustdoc` i `cargo`,
 zapisując ścieżki, wersje i sumy plików. Następnie przygotowuje
 konfigurację Cargo offline do testu prefiksu zainicjalizowanych danych
-i pobiera przypięty profil Tokio przed kontrolami natywnymi.
+i pobiera przypięte zależności Tokio oraz przykładu łączenia funkcji Cargo.
+Weryfikator porównuje manifest przykładu z lekcją i sprawdza oba drzewa
+poleceniem `cargo tree --offline --locked` na stabilnym Ruście i na MSRV.
 
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 ```
 
 Potem zadanie uruchamia kontrole natywnego środowiska i audytu, lint,
@@ -76,6 +79,14 @@ i skanera co `verify`. Generuje archiwa do pobrania i działa na jednej
 maszynie z Linuksem. Błąd audytu powoduje błąd przebiegu, a raport jest
 zachowywany, jeśli uruchomiono krok audytu. Skan RustSec w zadaniu `verify`
 pozostaje wymagany dla PR-ów.
+
+Workflow **Audit npm dependencies** sprawdza plik blokady z gałęzi `main`
+w każdy poniedziałek o 04:37 UTC. Można go też uruchomić ręcznie dla `main`.
+Wykonuje polecenie `npm run audit:production` bez instalowania pakietów.
+Tak jak w zadaniu `verify`, błędne raporty oraz luki o wysokiej lub krytycznej
+wadze w zależnościach produkcyjnych powodują błąd przebiegu. Artefakt
+`dependency-audit-reports` zawiera przez siedem dni oba raporty (pełny
+i produkcyjny) oraz podsumowanie, również w razie błędu audytu.
 
 `workspace-msrv` używa dokładnych ścieżek `cargo`, `rustc` i `rustdoc`
 z Rust `1.85.0` dla obszaru roboczego Frame Protocol, Number Guessing+,
@@ -194,6 +205,7 @@ polecenia.
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 npm run lint
 npm run typecheck
 npm run typecheck:native

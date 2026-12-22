@@ -41,6 +41,7 @@ it("binds every real starter and solution ZIP and tracked fixture to its lockfil
     expect(fixtures).toEqual(
       expect.arrayContaining([
         "scripts/fixtures/api-release/Cargo.lock",
+        "scripts/fixtures/feature-observation/Cargo.lock",
         "scripts/fixtures/macro-contracts/Cargo.lock",
         "scripts/fixtures/tokio-runtime-1.54.1/Cargo.lock",
       ]),

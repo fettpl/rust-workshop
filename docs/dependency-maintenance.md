@@ -6,7 +6,7 @@ The application uses Monaco 0.57.0 through its local AMD loader at `/monaco/vs`.
 The package vendors an affected DOMPurify factory in the published editor chunk;
 an npm override alone does not replace those embedded bytes. Asset preparation
 removes the complete reviewed factory and imports the unchanged official
-DOMPurify 3.4.18 UMD AMD singleton. All surrounding Monaco sanitizer hooks and
+DOMPurify 3.5.0 UMD AMD singleton. All surrounding Monaco sanitizer hooks and
 cleanup remain byte-identical. The direct dependency and parent-scoped override
 also repair the package graph. Existing TypeScript is a production dependency
 because the postinstall asset parser needs it, including with development
@@ -64,7 +64,7 @@ inventory. Historical receipts, source snapshots and dated Playground
 inspection records retain their original bytes and scope.
 
 Compatible npm updates include React/React DOM 19.3.1, Lucide 1.61.0, Zod
-4.6.7, Playwright 1.64.1, axe-core 4.14.0, Vitest 5.0.5 and Vite 8.3.5.
+4.6.7, Playwright 1.64.1, axe-core 4.14.0, Vitest 5.0.5 and Vite 8.4.5.
 Number Guessing uses rand 0.10.3. Current versions and registry integrity are
 recorded in the lockfiles; registry freshness and advisory checks must be
 repeated before subsequent releases.

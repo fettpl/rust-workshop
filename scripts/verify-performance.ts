@@ -174,7 +174,7 @@ export function parseA7RustupVersion(raw: string): string {
 export const A7_CARGO_TOML_SHA256 =
   "7fd629a19e5aba4b51fa03b1daec55153973cd5534f40b19e6c29052f7d59436";
 export const A7_CARGO_LOCK_SHA256 =
-  "c822762f52d50dc2083478d8549ea0361b0fe93692654994812041075a556da5";
+  "47a0b5d6b0100f92179e7b6cd5c31682500b204d5de1fe3027dd5e724533368f";
 export const A7_CRITERION_VERSION = "0.5.1";
 const A7_PACKAGE_NAME = "log-analyzer-workshop";
 const A7_PACKAGE_VERSION = "0.1.0";

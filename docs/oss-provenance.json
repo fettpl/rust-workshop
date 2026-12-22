@@ -80,7 +80,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "7e576b76e04551e59d1a1e0067f865b4c3eb552c0837d44dd2ead9a8b8dba853",
+      "sha256": "6de9dbe1bc1afb0d3024d602e5cbd367ddfa190216d64144a55a29a26730cd53",
       "group": "public-software"
     },
     {
@@ -1185,12 +1185,12 @@
     },
     {
       "path": "src/content/learning-context.test.ts",
-      "sha256": "e9e40a62d2fd7c43dd9615b54c7a95ea915efb1f1788a25e0be77a914a331f2c",
+      "sha256": "bf4df8dcefd2aec3a21cb46eefb0bdf794d1dfed220ac137f5e6b3c2547b9c7c",
       "group": "course"
     },
     {
       "path": "src/content/learning-context.ts",
-      "sha256": "134903d4e88ffc425433093be2112389d16641f0fcf05edbac3f5304d26dff90",
+      "sha256": "00738395391aeff53f5e73a85eefda76697a99f6f95053bd47b6cdc03a87ed18",
       "group": "course"
     },
     {
@@ -1575,7 +1575,7 @@
     },
     {
       "path": "src/content/projects/log-analyzer.ts",
-      "sha256": "8ccad3e079e23f12cb08bbc469978bf8fb481a52f6c4a806367cfe2c8208a6d9",
+      "sha256": "8a585c8a2f2c7cea935f131ca3b53a4973dc7de0502245f3825120cf1ce09579",
       "group": "course"
     },
     {
@@ -2370,7 +2370,7 @@
     },
     {
       "path": "src/content/workshop-assessment-repair-compatibility-fixture.ts",
-      "sha256": "c86bb4dc50b72847b46c2884b669539d3ae5772f69566f987ebff6c7e884318a",
+      "sha256": "d50fe37a90a405a8e525e923c40902c06fbf3088d4972cdc251692dc8605e030",
       "group": "course"
     },
     {
