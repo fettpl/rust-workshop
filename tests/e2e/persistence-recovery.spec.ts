@@ -177,16 +177,20 @@ test("reports restore size and offers a raw rescue copy", async ({ page }) => {
   await seed(page, state);
   await page.getByRole("button", { name: "Ustawienia i postęp" }).click();
   await expect(page.getByTestId("export-size")).toContainText(
-    /Kopia odtwarzalna: .* bajtów/,
+    /Kopia ma .* bajtów/,
   );
 
   const restoreDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Eksportuj postęp" }).click();
   const restore = await restoreDownload;
   await expect(page.locator(".import-message")).toContainText(
-    /Eksport gotowy: .* bajtów/,
+    /Eksport zawiera kod/,
   );
-  expect(importState(await readFile((await restore.path())!, "utf8"))).toMatchObject({
+  const downloaded = await readFile((await restore.path())!);
+  await expect(page.getByTestId("export-size")).toContainText(
+    new Intl.NumberFormat("pl").format(downloaded.byteLength),
+  );
+  expect(importState(downloaded)).toMatchObject({
     notes: state.notes,
     onboarding: state.onboarding,
   });
@@ -198,12 +202,9 @@ test("reports restore size and offers a raw rescue copy", async ({ page }) => {
   const raw = await rawDownload;
   expect(raw.suggestedFilename()).toContain("-raw.json");
   await expect(page.locator(".import-message")).toContainText(
-    /Surowa kopia zawiera pełny JSON: .* bajtów/,
+    /Pobrano surową kopię/,
   );
-  expect(importState(await readFile((await raw.path())!, "utf8"))).toMatchObject({
-    notes: state.notes,
-    onboarding: state.onboarding,
-  });
+  expect(await readFile((await raw.path())!)).toEqual(downloaded);
 });
 
 test("read failure preserves raw records and guards edits made in the memory-only session", async ({

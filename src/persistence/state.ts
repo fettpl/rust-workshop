@@ -10,10 +10,8 @@ import type {
   UserState,
 } from "@/domain/types";
 
-// Imports are deliberately bounded, but the limit must be larger than the
-// largest export that the app can create from a valid history.  New large
-// Older uncompressed JSON backups remain recoverable without accepting
-// unbounded input.
+// Allow older JSON backups above the former 20 MB cap. Larger histories
+// remain downloadable as raw data, but cannot be offered as restorable.
 export const MAX_IMPORT_BYTES = 64_000_000;
 const DEFAULT_APP_VERSION = "0.1.0";
 
@@ -415,47 +413,27 @@ export function exportState(state: UserState): string {
   });
 }
 
-export type RestoreExport = {
-  text: string;
-  bytes: number;
-};
+/** The size check and the download must refer to the same UTF-8 bytes. */
+export function prepareBackup(state: UserState) {
+  const blob = new Blob([exportState(state)], { type: "application/json" });
+  return { blob, restorable: blob.size <= MAX_IMPORT_BYTES };
+}
 
-export class RestoreExportTooLargeError extends Error {
-  constructor() {
-    super("Eksport przekracza limit odtwarzania");
-    this.name = "RestoreExportTooLargeError";
+export function importState(input: string | Uint8Array): UserState {
+  let text: string;
+  if (typeof input === "string") {
+    if (input.length > MAX_IMPORT_BYTES || new TextEncoder().encode(input).byteLength > MAX_IMPORT_BYTES)
+      throw new Error("Import jest zbyt duży");
+    text = input;
+  } else {
+    if (!(input instanceof Uint8Array) || input.byteLength > MAX_IMPORT_BYTES)
+      throw new Error("Import jest zbyt duży");
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(input);
+    } catch {
+      throw new Error("Import nie zawiera poprawnego UTF-8");
+    }
   }
-}
-
-const encoder = new TextEncoder();
-
-function byteLength(text: string): number {
-  return encoder.encode(text).byteLength;
-}
-
-function decodeUtf8(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw new Error("Import nie zawiera poprawnego UTF-8");
-  }
-}
-
-/**
- * Creates a restore-compatible plain JSON export and checks the same byte limit used by
- * import. The raw rescue action separately serializes the same state without
- * applying this restore limit.
- */
-export function createRestoreExport(state: UserState): RestoreExport {
-  const rawText = exportState(state);
-  const bytes = byteLength(rawText);
-  if (bytes > MAX_IMPORT_BYTES) throw new RestoreExportTooLargeError();
-  return { text: rawText, bytes };
-}
-
-type ImportInput = string | Uint8Array;
-
-function parseImportText(text: string): UserState {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -506,12 +484,6 @@ function parseImportText(text: string): UserState {
   if (stateVersion !== envelope.schemaVersion)
     throw new Error("Wersja koperty importu nie pasuje do wersji stanu");
   return migrateState(importedState);
-}
-
-export function importState(input: ImportInput): UserState {
-  const bytes = typeof input === "string" ? encoder.encode(input) : input;
-  if (bytes.byteLength > MAX_IMPORT_BYTES) throw new Error("Import jest zbyt duży");
-  return parseImportText(decodeUtf8(bytes));
 }
 
 export type {

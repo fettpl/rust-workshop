@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createInitialState,
   createStepProgress,
-  createRestoreExport,
+  prepareBackup,
   exportState,
   importState,
   migrateState,
@@ -258,13 +258,13 @@ describe("state persistence", () => {
     expect(importState(exported)).toEqual(state);
   });
 
-  it("keeps large UTF-8 histories in a bounded plain JSON restore export", () => {
+  it("keeps large UTF-8 histories in a bounded plain JSON restore export", async () => {
     const state = createInitialState();
     state.notes.personal = "zażółć gęślą jaźń 🦀".repeat(400_000);
-    const backup = createRestoreExport(state);
-    expect(backup.bytes).toBeGreaterThan(5_000_000);
-    expect(backup.bytes).toBeLessThan(MAX_IMPORT_BYTES);
-    expect(importState(backup.text)).toEqual(state);
+    const backup = prepareBackup(state);
+    expect(backup.blob.size).toBeGreaterThan(5_000_000);
+    expect(backup.blob.size).toBeLessThan(MAX_IMPORT_BYTES);
+    expect(importState(await backup.blob.text())).toEqual(state);
   });
 
   it("measures Unicode imports in UTF-8 bytes at the bounded boundary", () => {
@@ -279,18 +279,25 @@ describe("state persistence", () => {
     );
   });
 
-  it.each([MAX_IMPORT_BYTES - 1, MAX_IMPORT_BYTES])(
-    "accepts a valid JSON restore at exactly %i UTF-8 bytes",
-    (targetBytes) => {
+  it.each([MAX_IMPORT_BYTES - 1, MAX_IMPORT_BYTES, MAX_IMPORT_BYTES + 1])(
+    "checks restore eligibility at exactly %i UTF-8 bytes",
+    async (targetBytes) => {
       const state = createInitialState();
       const emptyNote = exportState({ ...state, notes: { personal: "" } });
       state.notes.personal = "x".repeat(
         targetBytes - new TextEncoder().encode(emptyNote).byteLength,
       );
-      const exported = exportState(state);
-      expect(new TextEncoder().encode(exported).byteLength).toBe(targetBytes);
-      expect(importState(exported)).toEqual(state);
-      expect(createRestoreExport(state).bytes).toBe(targetBytes);
+      const { blob, restorable } = prepareBackup(state);
+      expect(blob.size).toBe(targetBytes);
+      const raw = await blob.text();
+      if (targetBytes > MAX_IMPORT_BYTES) {
+        expect(restorable).toBe(false);
+        expect(() => importState(raw)).toThrow(/zbyt duży/);
+        expect(JSON.parse(raw).state).toEqual(state);
+      } else {
+        expect(restorable).toBe(true);
+        expect(importState(raw)).toEqual(state);
+      }
     },
     30_000,
   );
