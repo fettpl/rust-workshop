@@ -36,11 +36,14 @@ obecnie 22.23.4 dla Node 22. Zapisz faktycznie zainstalowaną wersję.
 Zadanie kwalifikuje stabilne `rustup`, `rustc`, `rustdoc` i `cargo`,
 zapisując ścieżki, wersje i sumy plików. Następnie przygotowuje
 konfigurację Cargo offline do testu prefiksu zainicjalizowanych danych
-i pobiera przypięty profil Tokio przed kontrolami natywnymi.
+i pobiera przypięte zależności Tokio oraz przykładu łączenia funkcji Cargo.
+Weryfikator porównuje manifest przykładu z lekcją i sprawdza oba drzewa
+poleceniem `cargo tree --offline --locked` na stabilnym Ruście i na MSRV.
 
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 ```
 
 Potem zadanie uruchamia kontrole natywnego środowiska i audytu, lint,
@@ -202,6 +205,7 @@ polecenia.
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 npm run lint
 npm run typecheck
 npm run typecheck:native

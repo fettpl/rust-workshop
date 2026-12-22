@@ -35,12 +35,15 @@ an exact runtime pin: the selected release must satisfy the Node floor in
 version. It qualifies the stable
 `rustup`, `rustc`, `rustdoc`, and `cargo` executables by recording their paths,
 versions, and file hashes, then prepares an offline Cargo configuration for the
-initialized-prefix unit proof. It fetches the fixed Tokio profile before
-running native checks:
+initialized-prefix unit proof. It fetches the locked Tokio and Cargo feature
+observation dependencies. The manifest verifier requires the observation
+fixture to match the lesson and checks both feature trees with
+`cargo tree --offline --locked` on stable and MSRV.
 
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 ```
 
 The job then runs native runtime and audit checks, lint, TypeScript, generated
@@ -187,6 +190,7 @@ For a fresh checkout, use a supported Node version (`^22.23.4 || ^24.22.1 || ^26
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 npm run lint
 npm run typecheck
 npm run typecheck:native
