@@ -158,9 +158,10 @@ test("downloads the Tokio pipeline starter and keeps an unexposed gate fresh aft
     .getByRole("button", { name: new RegExp(project.title) })
     .click();
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
-  await panel
-    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
-    .click();
+  expect(archive.starterRevealStepRefs ?? []).toEqual([]);
+  await expect(
+    panel.getByRole("button", { name: "Otwórz starter z pomocą" }),
+  ).toHaveCount(0);
   const started = page.waitForEvent("download");
   await panel.getByRole("link", { name: "Pobierz pakiet startowy" }).click();
   const download = await started;
