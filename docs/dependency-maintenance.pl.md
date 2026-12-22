@@ -6,7 +6,7 @@ Aplikacja ładuje Monaco 0.57.0 przez lokalny moduł ładujący AMD pod
 `/monaco/vs`. W opublikowanym fragmencie pakietu edytora zaszyto wersję
 fabryki DOMPurify objętą podatnością. Samo ustawienie override w npm jej
 nie podmienia. Przygotowanie zasobów usuwa całą sprawdzoną fabrykę i
-importuje niezmienioną, oficjalną pojedynczą instancję DOMPurify 3.4.18
+importuje niezmienioną, oficjalną pojedynczą instancję DOMPurify 3.5.0
 z dystrybucji UMD w trybie AMD. Otaczający kod funkcji wywoływanych przez
 filtr Monaco i procedury czyszczenia pozostają identyczne bajt po bajcie.
 Bezpośrednia zależność i override ograniczony do pakietu nadrzędnego
@@ -80,7 +80,7 @@ wykazu uruchomień natywnych. Historyczne potwierdzenia, migawki źródeł i
 datowane zapisy kontroli Playground zachowują pierwotne bajty i zakres.
 
 Zgodne aktualizacje npm obejmują React i React DOM 19.3.1, Lucide 1.61.0,
-Zod 4.6.7, Playwright 1.64.1, axe-core 4.14.0, Vitest 5.0.5 i Vite 8.3.5.
+Zod 4.6.7, Playwright 1.64.1, axe-core 4.14.0, Vitest 5.0.5 i Vite 8.4.5.
 Number Guessing używa rand 0.10.3. Pliki blokady zapisują bieżące wersje
 i dane kontroli integralności z rejestru. Przed kolejnymi wydaniami
 sprawdź ponownie stan rejestru i komunikaty o podatnościach.

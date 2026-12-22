@@ -80,7 +80,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "7e576b76e04551e59d1a1e0067f865b4c3eb552c0837d44dd2ead9a8b8dba853",
+      "sha256": "6de9dbe1bc1afb0d3024d602e5cbd367ddfa190216d64144a55a29a26730cd53",
       "group": "public-software"
     },
     {

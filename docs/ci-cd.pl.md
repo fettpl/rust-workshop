@@ -77,6 +77,14 @@ maszynie z Linuksem. Błąd audytu powoduje błąd przebiegu, a raport jest
 zachowywany, jeśli uruchomiono krok audytu. Skan RustSec w zadaniu `verify`
 pozostaje wymagany dla PR-ów.
 
+Workflow **Audit npm dependencies** sprawdza plik blokady z gałęzi `main`
+w każdy poniedziałek o 04:37 UTC. Można go też uruchomić ręcznie dla `main`.
+Wykonuje polecenie `npm run audit:production` bez instalowania pakietów.
+Tak jak w zadaniu `verify`, błędne raporty oraz luki o wysokiej lub krytycznej
+wadze w zależnościach produkcyjnych powodują błąd przebiegu. Artefakt
+`dependency-audit-reports` zawiera przez siedem dni oba raporty (pełny
+i produkcyjny) oraz podsumowanie, również w razie błędu audytu.
+
 `workspace-msrv` używa dokładnych ścieżek `cargo`, `rustc` i `rustdoc`
 z Rust `1.85.0` dla obszaru roboczego Frame Protocol, Number Guessing+,
 manifestów, kontraktów API i makr oraz testów wyników oceny. Durable Log

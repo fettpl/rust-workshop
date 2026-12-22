@@ -1,4 +1,4 @@
-const CACHE = 'rust-workshop-v32';
+const CACHE = 'rust-workshop-v33';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['/', '/icon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest', '/manifest.en.webmanifest', '/monaco/LICENSE', '/monaco/ThirdPartyNotices.txt', '/monaco/DOMPurify-LICENSE'])));
   self.skipWaiting();

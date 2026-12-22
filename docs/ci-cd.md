@@ -73,6 +73,13 @@ the download archives, and runs on a single Linux runner. The run fails if
 the audit fails and retains the report whenever the audit step runs. Required
 PR checks still include the RustSec scan in `verify`.
 
+The **Audit npm dependencies** workflow checks the committed lockfile on
+`main` every Monday at 04:37 UTC or on manual dispatch for `main`. It runs
+`npm run audit:production` without installing packages. As in `verify`,
+invalid reports and high or critical production findings fail the run.
+Both full and production reports and their summary are retained for seven
+days in `dependency-audit-reports`, including when the audit fails.
+
 `workspace-msrv` uses the exact Rust `1.85.0` `cargo`, `rustc`, and `rustdoc`
 paths for the Frame Protocol workspace, Number Guessing+, manifests, API and
 macro contracts, and the evidence assessment suites. Durable Log Service and
