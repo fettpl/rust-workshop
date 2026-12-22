@@ -21,6 +21,7 @@ import {
   reviewExerciseIdForSelection,
   reviewExerciseIdForOrigin,
   reviewPurposeForExercise,
+  reviewEventKind,
 } from "@/content/learning-context";
 import {
   reviewSessionFinished,
@@ -319,7 +320,7 @@ export function ReviewView() {
         ...evidenceForReview(concept.id, step),
         lessonId: "review",
         stepId: reviewEventStepId(session),
-        kind: rubric ? "self-rating" : probe ? "exposure" : "recall",
+        kind: reviewEventKind(step),
         passed: outcome.passed,
         ...assistanceForReviewSession(s, session),
         at: now,
@@ -434,7 +435,7 @@ export function ReviewView() {
         ...evidenceForReview(concept.id, step),
         lessonId: "review",
         stepId: reviewEventStepId(session),
-        kind: probe ? "exposure" : "recall",
+        kind: reviewEventKind(step),
         passed: outcome.passed,
         ...assistanceForReviewSession(s, session),
         at: Date.now(),

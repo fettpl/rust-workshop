@@ -495,6 +495,36 @@ test("resumes an unfinished review answer after reload", async ({ page }) => {
   await expect(page.getByRole("textbox")).toHaveValue("only moved");
 });
 
+for (const conceptId of [
+  "from-owned-conversions",
+  "asref-borrowed-views",
+  "nested-pattern-matching",
+]) {
+  test(`persists the next due date for the ${conceptId} coding review`, async ({ page }) => {
+    await mockReviewRunner(page);
+    const state = readyReviewState();
+    const now = Date.now();
+    state.review = [
+      { conceptId, dueAt: now - DAY, intervalDays: 1, attempts: 1, reason: "due" },
+    ];
+    await seedState(page, state);
+    await page.locator(".review-row").click();
+    await page.getByRole("textbox", { name: "Kod Rust" }).fill(
+      reviewExercises[conceptId].solution!,
+    );
+    await page.getByRole("button", { name: "Uruchom testy" }).click();
+    await page.getByRole("button", { name: "Zakończ powtórkę" }).click();
+    await expect.poll(async () => (await readStoredState(page)).review[0]?.dueAt)
+      .toBeGreaterThan(now);
+    await page.reload();
+    await expect(page.getByText("Na dziś nic nie czeka.")).toBeVisible();
+    const saved = await readStoredState(page);
+    expect(saved.events.filter((event) => event.kind === "recall")).toMatchObject([
+      { conceptIds: [conceptId], delayed: true, passed: true, gate: false },
+    ]);
+  });
+}
+
 test("keeps compiler output, code, and successful review evidence across reload", async ({
   page,
 }) => {
