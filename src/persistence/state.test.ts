@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   createInitialState,
   createStepProgress,
+  createRestoreExport,
   exportState,
   importState,
   migrateState,
+  MAX_IMPORT_BYTES,
   stepKey,
 } from "./state";
 
@@ -230,6 +232,68 @@ describe("state persistence", () => {
     const imported = importState(exported);
     expect(imported).toEqual(state);
   });
+
+  it("restores the previously rejected oversized legacy JSON without trimming history", () => {
+    const state = createInitialState();
+    const output = "x".repeat(125_000);
+    state.steps["history:long"] = {
+      ...createStepProgress("// keep this draft"),
+      attempts: Array.from({ length: 160 }, (_, index) => ({
+        at: index,
+        passed: false,
+        feedback: "keep this feedback",
+        result: {
+          status: "runtime-error" as const,
+          stdout: output,
+          stderr: "",
+          diagnostics: [],
+          durationMs: 1,
+        },
+      })),
+    };
+    const exported = exportState(state);
+    expect(new TextEncoder().encode(exported).byteLength).toBeGreaterThan(
+      20_000_000,
+    );
+    expect(importState(exported)).toEqual(state);
+  });
+
+  it("keeps large UTF-8 histories in a bounded plain JSON restore export", () => {
+    const state = createInitialState();
+    state.notes.personal = "zażółć gęślą jaźń 🦀".repeat(400_000);
+    const backup = createRestoreExport(state);
+    expect(backup.bytes).toBeGreaterThan(5_000_000);
+    expect(backup.bytes).toBeLessThan(MAX_IMPORT_BYTES);
+    expect(importState(backup.text)).toEqual(state);
+  });
+
+  it("measures Unicode imports in UTF-8 bytes at the bounded boundary", () => {
+    const state = createInitialState();
+    state.notes.personal = "é".repeat(1000);
+    const exported = exportState(state);
+    const bytes = new TextEncoder().encode(exported).byteLength;
+    expect(bytes).toBeGreaterThan(exported.length);
+    expect(importState(new TextEncoder().encode(exported))).toEqual(state);
+    expect(() => importState(new Uint8Array(MAX_IMPORT_BYTES + 1))).toThrow(
+      /zbyt duży/i,
+    );
+  });
+
+  it.each([MAX_IMPORT_BYTES - 1, MAX_IMPORT_BYTES])(
+    "accepts a valid JSON restore at exactly %i UTF-8 bytes",
+    (targetBytes) => {
+      const state = createInitialState();
+      const emptyNote = exportState({ ...state, notes: { personal: "" } });
+      state.notes.personal = "x".repeat(
+        targetBytes - new TextEncoder().encode(emptyNote).byteLength,
+      );
+      const exported = exportState(state);
+      expect(new TextEncoder().encode(exported).byteLength).toBe(targetBytes);
+      expect(importState(exported)).toEqual(state);
+      expect(createRestoreExport(state).bytes).toBe(targetBytes);
+    },
+    30_000,
+  );
 
   it("round trips a pinned review exercise while preserving legacy sessions", () => {
     const pinned = {

@@ -1,6 +1,6 @@
 "use client";
 import { sourceClassificationLabels } from "@/i18n/ui-locale";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Download,
   Upload,
@@ -14,6 +14,8 @@ import {
 import { useLearning } from "./learning-provider";
 import {
   exportState,
+  createRestoreExport,
+  RestoreExportTooLargeError,
   importState,
   createInitialState,
   MAX_IMPORT_BYTES,
@@ -121,24 +123,67 @@ export function Journal() {
   );
 }
 export function SettingsView() {
-  const { t, courseText } = useLocale();
+  const { t, courseText, locale } = useLocale();
   const { state, update, replace, storageError } = useLearning();
   const [message, setMessage] = useState("");
   const [candidate, setCandidate] = useState<UserState | null>(null);
   const uploadRequest = useRef(0);
-  function download() {
+  const exportPreview = useMemo(() => {
     try {
-      const blob = new Blob([exportState(state)], { type: "application/json" });
+      const text = exportState(state);
+      const bytes = new TextEncoder().encode(text).byteLength;
+      return { bytes, restoreable: bytes <= MAX_IMPORT_BYTES };
+    } catch {
+      return undefined;
+    }
+  }, [state]);
+  function formatBytes(bytes: number) {
+    return new Intl.NumberFormat(locale).format(bytes);
+  }
+  function download(raw = false) {
+    try {
+      const restore = raw ? null : createRestoreExport(state);
+      const text = restore?.text ?? exportState(state);
+      const bytes = new TextEncoder().encode(text).byteLength;
+      const blob = new Blob([text], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rust-workshop-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `rust-workshop-${new Date().toISOString().slice(0, 10)}${raw ? "-raw" : ""}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("Eksport zawiera kod, odpowiedzi, notatki i cały postęp.");
-    } catch {
+      if (raw) {
+        setMessage(
+          bytes > MAX_IMPORT_BYTES
+            ? t(
+                "Surowa kopia zawiera pełny JSON: {0} bajtów i przekracza limit odtwarzania {1}. Zachowaj ją poza aplikacją jako kopię ratunkową.",
+                formatBytes(bytes),
+                formatBytes(MAX_IMPORT_BYTES),
+              )
+            : t(
+                "Surowa kopia zawiera pełny JSON: {0} bajtów. Zachowaj ją jako kopię ratunkową.",
+                formatBytes(bytes),
+              ),
+        );
+      } else {
+        setMessage(
+          t(
+            "Eksport gotowy: {0} bajtów. Możesz go później odtworzyć bez utraty historii.",
+            formatBytes(bytes),
+          ),
+        );
+      }
+    } catch (error) {
       setMessage(
-        "Nie udało się przygotować eksportu. Bieżąca sesja pozostaje otwarta.",
+        error instanceof RestoreExportTooLargeError
+          ? t(
+              "Eksport ma {0} bajtów i przekracza limit odtwarzania {1}. Użyj surowej kopii ratunkowej, aby zachować pełną historię.",
+              formatBytes(new TextEncoder().encode(exportState(state)).byteLength),
+              formatBytes(MAX_IMPORT_BYTES),
+            )
+          : t(
+              "Nie udało się przygotować eksportu. Bieżąca sesja pozostaje otwarta.",
+            ),
       );
     }
   }
@@ -149,7 +194,7 @@ export function SettingsView() {
     setMessage("Sprawdzanie pliku…");
     try {
       if (file.size > MAX_IMPORT_BYTES) throw new Error("too big");
-      const imported = importState(await file.text());
+      const imported = importState(new Uint8Array(await file.arrayBuffer()));
       if (request !== uploadRequest.current) return;
       setCandidate(imported);
       setMessage(
@@ -159,7 +204,10 @@ export function SettingsView() {
       if (request !== uploadRequest.current) return;
       setCandidate(null);
       setMessage(
-        "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza limit 20 MB. Bieżące dane pozostały bez zmian.",
+        t(
+          "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza bezpieczny limit {0}. Bieżące dane pozostały bez zmian.",
+          formatBytes(MAX_IMPORT_BYTES),
+        ),
       );
     }
   }
@@ -247,9 +295,13 @@ export function SettingsView() {
         </div>
         <div className="settings-controls">
           <div className="button-row">
-            <button className="secondary" onClick={download}>
+            <button className="secondary" onClick={() => download()}>
               <Download size={17} />
               {t("Eksportuj postęp")}
+            </button>
+            <button className="secondary" onClick={() => download(true)}>
+              <Download size={17} />
+              {t("Pobierz surową kopię ratunkową")}
             </button>
             <label className="secondary file-button">
               <Upload size={17} />
@@ -267,6 +319,20 @@ export function SettingsView() {
           </div>
           <p role="status" className="import-message">
             {t(message)}
+          </p>
+          <p className="footnote" data-testid="export-size">
+            {exportPreview
+              ? exportPreview.restoreable
+                ? t(
+                    "Kopia odtwarzalna: {0} bajtów. Eksport zachowa pełną historię i mieści się w limicie.",
+                    formatBytes(exportPreview.bytes),
+                  )
+                : t(
+                    "Ta historia ma {0} bajtów i przekracza limit odtwarzania {1}. Eksportuj ją jako surową kopię ratunkową.",
+                    formatBytes(exportPreview.bytes),
+                    formatBytes(MAX_IMPORT_BYTES),
+                  )
+              : t("Nie udało się obliczyć rozmiaru eksportu.")}
           </p>
           {candidate && (
             <div className="import-preview">

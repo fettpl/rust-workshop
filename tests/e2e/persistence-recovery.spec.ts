@@ -172,6 +172,40 @@ test("failed saves keep the unload guard and exact export until a later successf
   );
 });
 
+test("reports restore size and offers a raw rescue copy", async ({ page }) => {
+  const state = journalState();
+  await seed(page, state);
+  await page.getByRole("button", { name: "Ustawienia i postęp" }).click();
+  await expect(page.getByTestId("export-size")).toContainText(
+    /Kopia odtwarzalna: .* bajtów/,
+  );
+
+  const restoreDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Eksportuj postęp" }).click();
+  const restore = await restoreDownload;
+  await expect(page.locator(".import-message")).toContainText(
+    /Eksport gotowy: .* bajtów/,
+  );
+  expect(importState(await readFile((await restore.path())!, "utf8"))).toMatchObject({
+    notes: state.notes,
+    onboarding: state.onboarding,
+  });
+
+  const rawDownload = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Pobierz surową kopię ratunkową" })
+    .click();
+  const raw = await rawDownload;
+  expect(raw.suggestedFilename()).toContain("-raw.json");
+  await expect(page.locator(".import-message")).toContainText(
+    /Surowa kopia zawiera pełny JSON: .* bajtów/,
+  );
+  expect(importState(await readFile((await raw.path())!, "utf8"))).toMatchObject({
+    notes: state.notes,
+    onboarding: state.onboarding,
+  });
+});
+
 test("read failure preserves raw records and guards edits made in the memory-only session", async ({
   page,
 }) => {
