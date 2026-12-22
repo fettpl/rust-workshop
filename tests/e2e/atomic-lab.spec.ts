@@ -191,6 +191,13 @@ for (const [stepId, assisted, title] of [
     ).toBeVisible();
     await page.reload();
     await page.getByRole("button", { name: "Projekt", exact: true }).click();
+    const beforePreview = await savedState(page);
+    expect(beforePreview.events.filter((event) =>
+      event.id.startsWith("supplied-solution:"),
+    )).toEqual([]);
+    await page
+      .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+      .click();
     await expectOnlyLabHelp(page);
     await page.getByRole("button", { name: "Pracuj nad projektem" }).click();
     await expect(
