@@ -28,7 +28,7 @@ odnotowane w `package-lock.json`.
 | Pakiet | Wersja | Licencja | Źródło |
 | --- | ---: | --- | --- |
 | `@monaco-editor/react` | 4.7.0 | MIT | <https://github.com/suren-atoyan/monaco-react> |
-| `dompurify` | 3.4.18 | MPL-2.0 OR Apache-2.0 | <https://github.com/cure53/DOMPurify> |
+| `dompurify` | 3.5.0 | MPL-2.0 OR Apache-2.0 | <https://github.com/cure53/DOMPurify> |
 | `idb` | 8.0.4 | ISC | <https://github.com/jakearchibald/idb> |
 | `lucide-react` | 1.77.0 | ISC | <https://github.com/lucide-icons/lucide> |
 | `monaco-editor` | 0.57.0 | MIT | <https://github.com/microsoft/monaco-editor> |
@@ -52,7 +52,7 @@ odnotowane w `package-lock.json`.
 | `tailwindcss` | 4.3.3 | MIT | <https://github.com/tailwindlabs/tailwindcss> |
 | `tsx` | 4.23.15 | MIT | <https://github.com/privatenumber/tsx> |
 | `typescript` | 6.0.3 | Apache-2.0 | <https://github.com/microsoft/TypeScript> |
-| `vite` | 8.3.5 | MIT | <https://github.com/vitejs/vite> |
+| `vite` | 8.4.5 | MIT | <https://github.com/vitejs/vite> |
 | `vitest` | 5.0.5 | MIT | <https://github.com/vitest-dev/vitest> |
 
 ## Wymagania dla elementów dołączonych i zależności pośrednich
@@ -68,11 +68,11 @@ zachować osobno.
   zachować i zweryfikować te same informacje. Dostarczenie ich do
   przeglądarki wymaga osobnej kontroli.
 - W udostępnianym pliku Monaco AMD generator zasobów zastępuje wbudowaną
-  fabrykę DOMPurify oficjalną instancją AMD w wersji 3.4.18. Jej licencja
+  fabrykę DOMPurify oficjalną instancją AMD w wersji 3.5.0. Jej licencja
   jest kopiowana bez zmian do `public/monaco/DOMPurify-LICENSE`. Nagłówki
   artefaktu i mapa źródeł są zachowane. Zainstalowany, nieużywany moduł
   Monaco ESM pozostaje w oryginalnej postaci.
-- `dompurify` 3.4.18 podlega `MPL-2.0 OR Apache-2.0`, a `marked`
+- `dompurify` 3.5.0 podlega `MPL-2.0 OR Apache-2.0`, a `marked`
   podlega MIT. Oba są zależnościami kopiowanego pakietu edytora Monaco.
 - `caniuse-lite` 1.0.30001819 podlega CC BY 4.0. Jest zależnością narzędzi
   Next.js. Przy dystrybucji zachowaj informację o autorstwie i licencji.

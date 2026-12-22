@@ -35,12 +35,15 @@ an exact runtime pin: the selected release must satisfy the Node floor in
 version. It qualifies the stable
 `rustup`, `rustc`, `rustdoc`, and `cargo` executables by recording their paths,
 versions, and file hashes, then prepares an offline Cargo configuration for the
-initialized-prefix unit proof. It fetches the fixed Tokio profile before
-running native checks:
+initialized-prefix unit proof. It fetches the locked Tokio and Cargo feature
+observation dependencies. The manifest verifier requires the observation
+fixture to match the lesson and checks both feature trees with
+`cargo tree --offline --locked` on stable and MSRV.
 
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 ```
 
 The job then runs native runtime and audit checks, lint, TypeScript, generated
@@ -72,6 +75,13 @@ It uses the same checksum-pinned installer and scanner as `verify`, generates
 the download archives, and runs on a single Linux runner. The run fails if
 the audit fails and retains the report whenever the audit step runs. Required
 PR checks still include the RustSec scan in `verify`.
+
+The **Audit npm dependencies** workflow checks the committed lockfile on
+`main` every Monday at 04:37 UTC or on manual dispatch for `main`. It runs
+`npm run audit:production` without installing packages. As in `verify`,
+invalid reports and high or critical production findings fail the run.
+Both full and production reports and their summary are retained for seven
+days in `dependency-audit-reports`, including when the audit fails.
 
 `workspace-msrv` uses the exact Rust `1.85.0` `cargo`, `rustc`, and `rustdoc`
 paths for the Frame Protocol workspace, Number Guessing+, manifests, API and
@@ -180,6 +190,7 @@ For a fresh checkout, use a supported Node version (`^22.23.4 || ^24.22.1 || ^26
 ```sh
 npm ci
 cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
 npm run lint
 npm run typecheck
 npm run typecheck:native
