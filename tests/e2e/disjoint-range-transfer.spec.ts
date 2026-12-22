@@ -215,6 +215,9 @@ test("disjoint range model and transfer preserve state and assistance boundaries
     .getByRole("button", { name: project.title })
     .click();
   const packagePanel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await packagePanel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   const starterDownload = page.waitForEvent("download");
   await packagePanel
     .getByRole("link", { name: "Pobierz pakiet startowy" })

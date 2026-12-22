@@ -243,6 +243,15 @@ test("localizes package names and a saved retrospective review reason", async ({
     .getByRole("button", { name: project.title })
     .click();
   await expect(
+    page.getByRole("button", { name: "Spróbuj najpierw samodzielnie" }),
+  ).toBeVisible();
+  await page.getByRole("combobox", { name: "Język" }).selectOption("en");
+  await expect(
+    page.getByRole("button", { name: "Try independently first" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open starter with help" }).click();
+  await page.getByRole("combobox", { name: "Language" }).selectOption("pl");
+  await expect(
     page
       .getByRole("region", { name: "Pakiet Cargo" })
       .getByRole("combobox", { name: "Plik w pakiecie" }),

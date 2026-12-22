@@ -145,6 +145,9 @@ test("switches Cargo projects without leaking solution view, notes or help", asy
   ).toBeVisible();
   await picker.getByRole("button", { name: new RegExp(todo.title) }).click();
   await expect(notes).toHaveValue("Todo: potwierdzam dopiero po zapisie.");
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await expect(
     panel.getByRole("button", { name: "Pliki startowe", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

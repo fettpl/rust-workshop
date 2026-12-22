@@ -225,6 +225,11 @@ import { tsImport } from "tsx/esm/api";
         .getByRole("navigation", { name: "Wybierz projekt" })
         .getByRole("button", { name: projectName })
         .click();
+      const starterAccess = page.getByRole("button", {
+        name: "Otwórz starter z pomocą",
+        exact: true,
+      });
+      if (await starterAccess.count()) await starterAccess.click();
       const downloadLink = page.getByRole("link", {
         name: "Pobierz pakiet startowy",
       });
@@ -318,6 +323,11 @@ import { tsImport } from "tsx/esm/api";
     await page.getByRole("button", { name: "Projekt", exact: true }).click();
     await page.getByRole("navigation", { name: "Wybierz projekt" }).getByRole("button", { name: /Projekt: ograniczony Mini grep/ }).click();
     const assistedPackage = page.getByRole("region", { name: "Pakiet Cargo" });
+    const miniGrepStarterAccess = assistedPackage.getByRole("button", {
+      name: "Otwórz starter z pomocą",
+      exact: true,
+    });
+    if (await miniGrepStarterAccess.count()) await miniGrepStarterAccess.click();
     const miniGrepStarterLink = assistedPackage.getByRole("link", {
       name: "Pobierz pakiet startowy",
     });

@@ -43,6 +43,11 @@ for (const [projectId, moduleId] of [
       .getByRole("button", { name: project.title })
       .click();
     const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+    const starterAccess = panel.getByRole("button", {
+      name: "Otwórz starter z pomocą",
+      exact: true,
+    });
+    if (await starterAccess.count()) await starterAccess.click();
     const downloading = page.waitForEvent("download");
     await panel.getByRole("link", { name: "Pobierz pakiet startowy" }).click();
     const download = await downloading;

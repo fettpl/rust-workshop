@@ -359,6 +359,11 @@ test("two project solutions and a later CLI starter preserve an earlier format p
       .getByRole("button", { name: project.title })
       .click();
     const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+    const starterAccess = panel.getByRole("button", {
+      name: "Otwórz starter z pomocą",
+      exact: true,
+    });
+    if (await starterAccess.count()) await starterAccess.click();
     await expect(
       panel.getByRole("button", { name: "Pliki startowe" }),
     ).toHaveAttribute("aria-pressed", "true");

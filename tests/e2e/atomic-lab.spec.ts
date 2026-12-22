@@ -83,6 +83,9 @@ test("downloads the actual Loom lab and keeps project work separate after viewin
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
   const notes = page.getByRole("textbox", { name: "Twoje obserwacje" });
   await notes.fill("Publikację sprawdzam przed join; None pozostaje legalne.");
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   for (const variant of ["starter", "solution"] as const) {
     if (variant === "solution")
       await panel
@@ -115,6 +118,9 @@ test("downloads the actual Loom lab and keeps project work separate after viewin
   const todo = projects.find((item) => item.id === "todo-command-session")!;
   await picker.getByRole("button", { name: new RegExp(todo.title) }).click();
   await expect(notes).toHaveValue("");
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await expect(
     panel.getByRole("link", { name: "Pobierz pakiet startowy" }),
   ).toBeVisible();
@@ -185,6 +191,13 @@ for (const [stepId, assisted, title] of [
     ).toBeVisible();
     await page.reload();
     await page.getByRole("button", { name: "Projekt", exact: true }).click();
+    const beforePreview = await savedState(page);
+    expect(beforePreview.events.filter((event) =>
+      event.id.startsWith("supplied-solution:"),
+    )).toEqual([]);
+    await page
+      .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+      .click();
     await expectOnlyLabHelp(page);
     await page.getByRole("button", { name: "Pracuj nad projektem" }).click();
     await expect(

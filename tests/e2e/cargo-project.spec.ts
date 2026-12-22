@@ -30,6 +30,9 @@ test("downloads the Cargo starter, separates reference help and preserves it aft
   await expect(
     panel.getByRole("heading", { name: archive.title }),
   ).toBeVisible();
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await panel.getByLabel("Plik w pakiecie").selectOption("Cargo.toml");
   await expect(panel.getByLabel("Zawartość pliku")).toContainText(
     'edition = "2024"',

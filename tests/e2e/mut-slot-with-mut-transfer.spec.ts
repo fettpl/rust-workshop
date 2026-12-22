@@ -395,6 +395,13 @@ test("with_mut model and primary preserve the old v2 prefix and mobile state", a
     .getByRole("button", { name: project.title })
     .click();
   const packagePanel = page.getByRole("region", { name: "Pakiet Cargo" });
+  // The earlier reference already disclosed the starter's only assisted task.
+  expect(archive.starterRevealStepRefs).toEqual([
+    { lessonId: lesson.id, stepId: oldGate.id },
+  ]);
+  await expect(
+    packagePanel.getByRole("button", { name: "Otwórz starter z pomocą" }),
+  ).toHaveCount(0);
   const starterDownload = page.waitForEvent("download");
   await packagePanel
     .getByRole("link", { name: "Pobierz pakiet startowy" })

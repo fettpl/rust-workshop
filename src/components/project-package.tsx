@@ -15,11 +15,34 @@ import { useLearning } from "./learning-provider";
 import { Eyebrow } from "./ui";
 import { localizedPackageMarkdown } from "@/i18n/package-markdown";
 import { useLocale } from "./locale-provider";
+import { stepKey } from "@/persistence/state";
 
 export function ProjectPackage({ project }: { project: Package }) {
   const { t, locale, courseText } = useLocale();
   const { state, update } = useLearning();
   const [variant, setVariant] = useState<PackageVariant>("starter");
+  const [accessThrough, setAccessThrough] = useState(() => Date.now());
+  const starterRefs = project.starterRevealStepRefs ?? [];
+  const starterAccessGranted =
+    starterRefs.length > 0 &&
+    starterRefs.every((ref) =>
+      hasDatedPackageExposure(state, ref, accessThrough),
+    );
+  const starterAccessRequired = starterRefs.length > 0 && !starterAccessGranted;
+  const starterTasks = starterRefs.flatMap((ref) => {
+    const lesson = lessons.find((candidate) => candidate.id === ref.lessonId);
+    const step = lesson?.steps.find((candidate) => candidate.id === ref.stepId);
+    return lesson && step ? [{ lesson, step }] : [];
+  });
+  const practiceTask =
+    starterTasks.find(({ lesson, step }) => {
+      const progress = state.steps[stepKey(lesson.id, step.id)];
+      return !progress?.completed && !progress?.revealed;
+    }) ??
+    starterTasks.find(
+      ({ lesson, step }) => !state.steps[stepKey(lesson.id, step.id)]?.revealed,
+    ) ??
+    starterTasks[0];
   const previewRefs = useMemo(
     () => packageRevealRefs(project, variant),
     [project, variant],
@@ -28,6 +51,7 @@ export function ProjectPackage({ project }: { project: Package }) {
     (ref) => !hasDatedPackageExposure(state, ref, Infinity),
   );
   useEffect(() => {
+    if (starterAccessRequired) return;
     const now = Date.now();
     if (previewRefs.some((ref) => !hasDatedPackageExposure(state, ref, now))) {
       update((current) =>
@@ -40,7 +64,7 @@ export function ProjectPackage({ project }: { project: Package }) {
         ),
       );
     }
-  }, [previewRefs, project, state, update, variant]);
+  }, [previewRefs, project, starterAccessRequired, state, update, variant]);
   useEffect(() => {
     if (
       process.env.NODE_ENV !== "production" ||
@@ -75,31 +99,35 @@ export function ProjectPackage({ project }: { project: Package }) {
     project.files.find((item) => item.path === path) ?? project.files[0];
   const content =
     variant === "solution" ? (file.solution ?? file.starter) : file.starter;
-  function expose(nextVariant: PackageVariant) {
+  function expose(nextVariant: PackageVariant, at = Date.now()) {
     update((state) =>
       revealCourseProjectPackageVariant(
         state,
         project,
         lessons,
         nextVariant,
-        Date.now(),
+        at,
       ),
     );
   }
-  function showVariant(nextVariant: PackageVariant) {
-    expose(nextVariant);
+  function showVariant(nextVariant: PackageVariant, at = Date.now()) {
+    if (nextVariant === "starter") setAccessThrough(at);
+    expose(nextVariant, at);
     setVariant(nextVariant);
   }
-  if (needsExposure)
-    return (
-      <section
-        className="project-package"
-        aria-label={t("Pakiet Cargo")}
-        aria-busy="true"
-      >
-        <p>{t("Otwieranie pakietu…")}</p>
-      </section>
-    );
+  function tryIndependently() {
+    if (!practiceTask) return;
+    update((current) => ({
+      ...current,
+      resume: {
+        ...current.resume,
+        view: "lesson",
+        lessonId: practiceTask.lesson.id,
+        stepIndex: practiceTask.lesson.steps.indexOf(practiceTask.step),
+        panel: "lesson",
+      },
+    }));
+  }
   return (
     <section className="project-package" aria-label={t("Pakiet Cargo")}>
       <Eyebrow>{t("OD EDYTORA DO TERMINALA")}</Eyebrow>
@@ -115,80 +143,117 @@ export function ProjectPackage({ project }: { project: Package }) {
           "Pakiet zawiera pliki ćwiczenia. Swoje rozwiązania z edytora możesz przenieść do nich po rozpakowaniu. Pobranie plików ani uruchomienie Cargo poza aplikacją nie zalicza automatycznie lekcji.",
         )}
       </p>
-      <div className="package-variants" aria-label={t("Wariant pakietu")}>
-        <button
-          className="secondary"
-          aria-pressed={variant === "starter"}
-          onClick={() => showVariant("starter")}
+      {starterAccessRequired ? (
+        <section
+          className="package-access-warning"
+          aria-label={t("Ostrzeżenie przed starterem")}
         >
-          {t("Pliki startowe")}
-        </button>
-        <button
-          className="secondary"
-          aria-pressed={variant === "solution"}
-          onClick={() => showVariant("solution")}
-        >
-          <Eye size={17} />
-          {t("Pokaż rozwiązanie pakietu")}
-        </button>
-      </div>
-      <p className="package-help-note">
-        {project.starterRevealStepRefs?.length
-          ? t(
-              "Podgląd lub pobranie plików startowych zapisuje pomoc w zadaniach, których rozwiązania zawiera starter. Rozwiązanie pakietu zapisuje także pomoc w powiązanych zadaniach Rust.",
-            )
-          : t(
-              "Podgląd rozwiązania zapisuje użycie pomocy w powiązanych lekcjach.",
-            )}{" "}
-        {t("Wcześniejsze samodzielne wyniki pozostają zachowane.")}
-      </p>
-      <div className="package-file-header">
-        <label>
-          {t("Plik w pakiecie")}
-          <select
-            aria-label={t("Plik w pakiecie")}
-            value={file.path}
-            onChange={(event) => setPath(event.target.value)}
-          >
-            {project.files.map((item) => (
-              <option key={item.path} value={item.path}>
-                {item.path}
-              </option>
+          <h3>{t("Starter zawiera rozwiązania tych zadań")}</h3>
+          <p>
+            {t(
+              "Podgląd lub pobranie startera zapisze pomoc w wymienionych zadaniach. Spróbuj najpierw samodzielnie albo świadomie otwórz starter z pomocą.",
+            )}
+          </p>
+          <ul>
+            {starterTasks.map(({ lesson, step }) => (
+              <li key={`${lesson.id}:${step.id}`}>
+                <strong>{courseText(lesson.title)}</strong>:{" "}
+                {courseText(step.title)}
+              </li>
             ))}
-          </select>
-        </label>
-        <a
-          className="primary"
-          href={packageDownloadPath(project, variant, locale)}
-          download={`${project.id}-${variant}.zip`}
-          onClick={() => expose(variant)}
-        >
-          <Download size={17} />
-          {variant === "starter"
-            ? t("Pobierz pakiet startowy")
-            : t("Pobierz rozwiązanie")}
-        </a>
-      </div>
-      <div className="package-file-caption">
-        <FileCode size={16} />
-        <strong>{file.path}</strong>
-        <span>
-          {variant === "starter"
-            ? t("Plik startowy")
-            : t("Rozwiązanie referencyjne")}
-        </span>
-      </div>
-      <pre
-        className="package-file-content"
-        tabIndex={0}
-        aria-label={t("Zawartość pliku")}
-      >
-        <code>
-          {file.path.endsWith(".md")
-            ? localizedPackageMarkdown(content, locale)
-            : content}
-        </code>
-      </pre>
+          </ul>
+          <div className="package-access-actions">
+            <button className="secondary" onClick={tryIndependently}>
+              {t("Spróbuj najpierw samodzielnie")}
+            </button>
+            <button
+              className="primary"
+              onClick={() => showVariant("starter")}
+            >
+              {t("Otwórz starter z pomocą")}
+            </button>
+          </div>
+        </section>
+      ) : needsExposure ? (
+        <p aria-live="polite">{t("Otwieranie pakietu…")}</p>
+      ) : (
+        <>
+          <div className="package-variants" aria-label={t("Wariant pakietu")}>
+            <button
+              className="secondary"
+              aria-pressed={variant === "starter"}
+              onClick={() => showVariant("starter")}
+            >
+              {t("Pliki startowe")}
+            </button>
+            <button
+              className="secondary"
+              aria-pressed={variant === "solution"}
+              onClick={() => showVariant("solution")}
+            >
+              <Eye size={17} />
+              {t("Pokaż rozwiązanie pakietu")}
+            </button>
+          </div>
+          <p className="package-help-note">
+            {project.starterRevealStepRefs?.length
+              ? t(
+                  "Podgląd lub pobranie plików startowych zapisuje pomoc w zadaniach, których rozwiązania zawiera starter. Rozwiązanie pakietu zapisuje także pomoc w powiązanych zadaniach Rust.",
+                )
+              : t(
+                  "Podgląd rozwiązania zapisuje użycie pomocy w powiązanych lekcjach.",
+                )}{" "}
+            {t("Wcześniejsze samodzielne wyniki pozostają zachowane.")}
+          </p>
+          <div className="package-file-header">
+            <label>
+              {t("Plik w pakiecie")}
+              <select
+                aria-label={t("Plik w pakiecie")}
+                value={file.path}
+                onChange={(event) => setPath(event.target.value)}
+              >
+                {project.files.map((item) => (
+                  <option key={item.path} value={item.path}>
+                    {item.path}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <a
+              className="primary"
+              href={packageDownloadPath(project, variant, locale)}
+              download={`${project.id}-${variant}.zip`}
+              onClick={() => expose(variant)}
+            >
+              <Download size={17} />
+              {variant === "starter"
+                ? t("Pobierz pakiet startowy")
+                : t("Pobierz rozwiązanie")}
+            </a>
+          </div>
+          <div className="package-file-caption">
+            <FileCode size={16} />
+            <strong>{file.path}</strong>
+            <span>
+              {variant === "starter"
+                ? t("Plik startowy")
+                : t("Rozwiązanie referencyjne")}
+            </span>
+          </div>
+          <pre
+            className="package-file-content"
+            tabIndex={0}
+            aria-label={t("Zawartość pliku")}
+          >
+            <code>
+              {file.path.endsWith(".md")
+                ? localizedPackageMarkdown(content, locale)
+                : content}
+            </code>
+          </pre>
+        </>
+      )}
     </section>
   );
 }

@@ -80,6 +80,9 @@ test("fuzz evidence keeps prediction, mocked success, reveal, independent blank 
   await page.getByRole("button", { name: "Projekt", exact: true }).click();
   await page.getByRole("navigation", { name: "Wybierz projekt" }).getByRole("button", { name: project.title }).click();
   const packagePanel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await packagePanel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await packagePanel.getByRole("button", { name: "Pokaż rozwiązanie pakietu" }).click();
   const downloadStarted = page.waitForEvent("download");
   await packagePanel.getByRole("link", { name: "Pobierz rozwiązanie" }).click();
