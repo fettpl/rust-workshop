@@ -174,8 +174,8 @@ test("the import confirmation always belongs to the latest selected file", async
   state.resume.view = "settings";
   await restore(page, state);
   await page.evaluate(() => {
-    const original = File.prototype.text;
-    File.prototype.text = async function () {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
       if (this.name === "slow.json") {
         await new Promise<void>((resolve) =>
           window.addEventListener("finish-file-read", () => resolve(), {
@@ -183,10 +183,10 @@ test("the import confirmation always belongs to the latest selected file", async
           }),
         );
       }
-      const text = await original.call(this);
+      const bytes = await original.call(this);
       if (this.name === "slow.json")
         setTimeout(() => (document.body.dataset.slowRead = "completed"), 0);
-      return text;
+      return bytes;
     };
   });
   const input = page.getByLabel("Importuj postęp");

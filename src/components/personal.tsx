@@ -1,6 +1,6 @@
 "use client";
 import { sourceClassificationLabels } from "@/i18n/ui-locale";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Download,
   Upload,
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLearning } from "./learning-provider";
 import {
-  exportState,
+  prepareBackup,
   importState,
   createInitialState,
   MAX_IMPORT_BYTES,
@@ -121,21 +121,36 @@ export function Journal() {
   );
 }
 export function SettingsView() {
-  const { t, courseText } = useLocale();
+  const { t, courseText, locale } = useLocale();
   const { state, update, replace, storageError } = useLearning();
   const [message, setMessage] = useState("");
   const [candidate, setCandidate] = useState<UserState | null>(null);
   const uploadRequest = useRef(0);
-  function download() {
+  const exportPreview = useMemo(() => {
     try {
-      const blob = new Blob([exportState(state)], { type: "application/json" });
+      return prepareBackup(state);
+    } catch {
+      return undefined;
+    }
+  }, [state]);
+  function formatBytes(bytes: number) {
+    return new Intl.NumberFormat(locale).format(bytes);
+  }
+  function download(raw = false) {
+    if (!exportPreview || (!raw && !exportPreview.restorable)) return;
+    try {
+      const { blob } = exportPreview;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rust-workshop-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `rust-workshop-${new Date().toISOString().slice(0, 10)}${raw ? "-raw" : ""}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("Eksport zawiera kod, odpowiedzi, notatki i cały postęp.");
+      setMessage(
+        raw
+          ? "Pobrano surową kopię. Zachowaj plik poza aplikacją."
+          : "Eksport zawiera kod, odpowiedzi, notatki i cały postęp.",
+      );
     } catch {
       setMessage(
         "Nie udało się przygotować eksportu. Bieżąca sesja pozostaje otwarta.",
@@ -149,7 +164,7 @@ export function SettingsView() {
     setMessage("Sprawdzanie pliku…");
     try {
       if (file.size > MAX_IMPORT_BYTES) throw new Error("too big");
-      const imported = importState(await file.text());
+      const imported = importState(new Uint8Array(await file.arrayBuffer()));
       if (request !== uploadRequest.current) return;
       setCandidate(imported);
       setMessage(
@@ -159,7 +174,7 @@ export function SettingsView() {
       if (request !== uploadRequest.current) return;
       setCandidate(null);
       setMessage(
-        "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza limit 20 MB. Bieżące dane pozostały bez zmian.",
+        "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza limit {0} bajtów. Bieżące dane pozostały bez zmian.",
       );
     }
   }
@@ -247,9 +262,13 @@ export function SettingsView() {
         </div>
         <div className="settings-controls">
           <div className="button-row">
-            <button className="secondary" onClick={download}>
+            <button className="secondary" disabled={!exportPreview?.restorable} onClick={() => download()}>
               <Download size={17} />
               {t("Eksportuj postęp")}
+            </button>
+            <button className="secondary" disabled={!exportPreview} onClick={() => download(true)}>
+              <Download size={17} />
+              {t("Pobierz surową kopię ratunkową")}
             </button>
             <label className="secondary file-button">
               <Upload size={17} />
@@ -266,7 +285,21 @@ export function SettingsView() {
             </label>
           </div>
           <p role="status" className="import-message">
-            {t(message)}
+            {t(message, formatBytes(MAX_IMPORT_BYTES))}
+          </p>
+          <p className="footnote" data-testid="export-size">
+            {exportPreview
+              ? exportPreview.restorable
+                ? t(
+                    "Kopia ma {0} bajtów. Możesz ją odtworzyć w aplikacji.",
+                    formatBytes(exportPreview.blob.size),
+                  )
+                : t(
+                    "Ta historia ma {0} bajtów i przekracza limit odtwarzania wynoszący {1} bajtów. Eksportuj ją jako surową kopię ratunkową.",
+                    formatBytes(exportPreview.blob.size),
+                    formatBytes(MAX_IMPORT_BYTES),
+                  )
+              : t("Nie udało się obliczyć rozmiaru eksportu.")}
           </p>
           {candidate && (
             <div className="import-preview">
