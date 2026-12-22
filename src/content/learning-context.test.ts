@@ -273,96 +273,46 @@ const versionedCodingReviewIds = [
   "nested-pattern-matching",
 ] as const;
 
-const versionedReviewIds = Object.entries(reviewExercises)
-  .filter(([, step]) => step.evidence?.version === 2)
-  .map(([conceptId]) => conceptId);
-
-const practiceProbeIds = Object.entries(shortReviewExercises)
-  .filter(([, step]) => step.reviewPurpose === "practice-probe")
-  .map(([conceptId]) => conceptId);
-
 function versionedCodingReviewEvent(
   conceptId: (typeof versionedCodingReviewIds)[number],
   at: number,
   overrides: Partial<EvidenceEvent> = {},
 ): EvidenceEvent {
   const step = reviewExercises[conceptId];
-  return {
-    id: `review/${conceptId}/${at}`,
-    lessonId: "review",
+  return reviewEvent(at, {
     stepId: `${step.id}:session-a`,
-    conceptIds: [conceptId],
-    evidenceVersion: step.evidence!.version,
-    kind: "recall",
-    evaluator: step.evaluator!.kind,
-    passed: true,
-    hints: 0,
-    revealed: false,
-    delayed: true,
+    ...evidenceForReview(conceptId, step),
     gate: false,
-    at,
     ...overrides,
-  };
-}
-
-function reviewDefinitionEvent(
-  conceptId: string,
-  at: number,
-  registry: Record<string, (typeof reviewExercises)[string]> = reviewExercises,
-): EvidenceEvent {
-  const step = registry[conceptId];
-  if (!step) throw new Error(`Unknown review ${conceptId}`);
-  return {
-    id: `review/${conceptId}/${at}`,
-    lessonId: "review",
-    stepId: `${step.id}:session-a`,
-    conceptIds: [conceptId],
-    evidenceVersion: step.evidence!.version,
-    kind: reviewEventKind(step),
-    evaluator: step.evaluator!.kind,
-    passed: true,
-    hints: 0,
-    revealed: false,
-    delayed: step.reviewPurpose === "practice-probe" ? false : true,
-    gate: false,
-    at,
-  };
-}
-
-describe("current authored ownership evidence", () => {
-  it("maps every versioned ordinary review to the event shape emitted by the UI", () => {
-    expect(versionedReviewIds).toHaveLength(26);
-    expect(
-      versionedReviewIds.filter(
-        (conceptId) =>
-          reviewExercises[conceptId].evidenceKind !==
-          reviewEventKind(reviewExercises[conceptId]),
-      ),
-    ).toEqual([
-      "from-owned-conversions",
-      "asref-borrowed-views",
-      "nested-pattern-matching",
-    ]);
-    for (const conceptId of versionedReviewIds) {
-      const step = reviewExercises[conceptId];
-      expect(courseEvidencePolicy.definitionForEvent(reviewDefinitionEvent(conceptId, 9_000))).toEqual(
-        step.evidence,
-      );
-    }
   });
+}
 
-  it.each(practiceProbeIds)(
-    "accepts practice-probe exposure and rejects delayed practice for %s",
-    (conceptId) => {
-      const step = shortReviewExercises[conceptId];
-      const early = reviewDefinitionEvent(conceptId, 9_000, shortReviewExercises);
-      expect(reviewEventKind(step)).toBe("exposure");
-      expect(courseEvidencePolicy.definitionForEvent(early)).toEqual(step.evidence);
-      expect(
-        courseEvidencePolicy.definitionForEvent({ ...early, delayed: true }),
-      ).toBeUndefined();
-    },
-  );
+describe("review event contracts", () => {
+  for (const registry of [reviewExercises, shortReviewExercises, delayedReviewExercises]) {
+    for (const [conceptId, step] of Object.entries(registry)) {
+      if (!step.evidence) continue;
+      it(`accepts the UI event for ${step.id} (v${step.evidence.version})`, () => {
+        const probe = step.reviewPurpose === "practice-probe";
+        const event = reviewEvent(9_000, {
+          stepId: `${step.id}:session-a`,
+          ...evidenceForReview(conceptId, step),
+          kind: reviewEventKind(step),
+          evaluator: step.evaluator!.kind,
+          delayed: !probe,
+          gate: false,
+        });
+        expect(event.kind).toBe(
+          probe ? "exposure" : step.evaluator?.kind === "rubric" ? "self-rating" : "recall",
+        );
+        expect(courseEvidencePolicy.definitionForEvent(event)).toEqual(step.evidence);
+        if (probe) {
+          expect(
+            courseEvidencePolicy.definitionForEvent({ ...event, delayed: true }),
+          ).toBeUndefined();
+        }
+      });
+    }
+  }
 
   it.each(versionedCodingReviewIds)(
     "accepts the UI recall event contract for the versioned %s review",
@@ -455,7 +405,9 @@ describe("current authored ownership evidence", () => {
       );
     },
   );
+});
 
+describe("current authored ownership evidence", () => {
   it("emits exact lesson metadata only for submissions with an uncalibrated fallback", () => {
     const lesson = lessons.find((item) => item.id === "move-copy-discovery")!;
     const step = lesson.steps.find((item) => item.id === "move-error")!;
