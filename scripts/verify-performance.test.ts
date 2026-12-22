@@ -748,10 +748,24 @@ it("accepts the exact extracted A7 Cargo manifest and lock graph", () => {
     manifestSha256:
       "7fd629a19e5aba4b51fa03b1daec55153973cd5534f40b19e6c29052f7d59436",
     lockSha256:
-      "c822762f52d50dc2083478d8549ea0361b0fe93692654994812041075a556da5",
+      "47a0b5d6b0100f92179e7b6cd5c31682500b204d5de1fe3027dd5e724533368f",
     criterionVersion: "0.5.1",
     package: { name: "log-analyzer-workshop", version: "0.1.0" },
   });
+});
+
+it("rejects the previous Log Analyzer lockfile with serde_json 1.0.151", () => {
+  const files = a7PackageFiles();
+  const previous = files["Cargo.lock"]
+    .replace('name = "serde_json"\nversion = "1.0.157"', 'name = "serde_json"\nversion = "1.0.151"')
+    .replace(
+      "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+    );
+  expect(previous).not.toEqual(files["Cargo.lock"]);
+  expect(() =>
+    api.validateA7CargoBinding({ manifest: files["Cargo.toml"], lock: previous }),
+  ).toThrow();
 });
 
 it("rejects mutated, missing, and wrong-version A7 Cargo bindings", () => {
