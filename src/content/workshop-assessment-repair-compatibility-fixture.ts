@@ -419,6 +419,24 @@ type RegistryRestoration = {
   successorSha256: string;
 };
 
+// Restore only the exact reviewed Cargo.lock inside historical projections.
+// Runtime packages always retain the updated graph.
+const logAnalyzerSerdeJsonRestoration: RegistryRestoration = {
+  registry: "projects",
+  selector: "log-analyzer-project",
+  path: ["package", "files", "1", "starter"],
+  before(lock: string) {
+    return lock
+      .replace('name = "serde_json"\nversion = "1.0.157"', 'name = "serde_json"\nversion = "1.0.151"')
+      .replace(
+        "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+        "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+      );
+  },
+  beforeSha256: "2036123a6eccc83c22027e81b5dd5563b33f8b099914cf6ba9e8a9978b668a1f",
+  successorSha256: "a04afcabaf4e90896d19ea6a27b13a26f1b0e2689e833032b03537b69b9a2822",
+};
+
 /** Field-level registry restoration, preserving unmatched drift and object descriptors. */
 export function restoreCurriculumRecoveryRegistry<T extends object>(
   registry: T,
@@ -428,6 +446,7 @@ export function restoreCurriculumRecoveryRegistry<T extends object>(
   entries: readonly RegistryRestoration[] = [...multiArchivesRegistries, ...projectArchivesRegistries, ...crossModuleRegistries, ...allVariantsRegistries, ...remainingRegistries, ...practiceRegistries, ...curriculumRecoveryDelta.registries],
 ): T {
   const restorations: readonly RegistryRestoration[] = [
+    logAnalyzerSerdeJsonRestoration,
     ...durableLogSqliteRestorations,
     propertyContractsRustixRestoration,
     ...capstoneProcessRegistries,
