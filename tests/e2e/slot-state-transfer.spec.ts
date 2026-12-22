@@ -332,6 +332,9 @@ test("Slot lazy-init model and primary preserve old evidence and mobile state", 
     .getByRole("button", { name: project.title })
     .click();
   const packagePanel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await packagePanel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   const starter = page.waitForEvent("download");
   await packagePanel
     .getByRole("link", { name: "Pobierz pakiet startowy" })

@@ -107,6 +107,9 @@ test("resumes bounded retry work, keeps a draft/self-rating ungated, and downloa
   await page.getByRole("button", { name: "Projekt", exact: true }).click();
   await page.getByRole("navigation", { name: "Wybierz projekt" }).getByRole("button", { name: project.title }).click();
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   for (const variant of ["startowy", "rozwiązania"] as const) {
     const variantButton =
       variant === "startowy"

@@ -200,6 +200,9 @@ test("starter preview and download expose primary manifests while preserving bla
     .getByRole("button", { name: project.title })
     .click();
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await expect(panel.getByLabel("Zawartość pliku")).toBeVisible();
   let saved = await savedState(page);
   for (const ref of project.package!.starterRevealStepRefs!) {
@@ -222,7 +225,7 @@ test("starter preview and download expose primary manifests while preserving bla
     expect(saved.steps[stepKey(ref.lessonId, ref.stepId)]?.revealed).toBe(true);
 });
 
-test("reopening a starter records dated help for restored flags and preserves the learner draft", async ({ page }) => {
+test("stale starter flags still require explicit access and preserve the learner draft", async ({ page }) => {
   const project = projects.find((item) => item.id === "frame-protocol")!;
   const refs = project.package!.starterRevealStepRefs!;
   const imported = readyState();
@@ -237,6 +240,12 @@ test("reopening a starter records dated help for restored flags and preserves th
   await page.getByRole("navigation", { name: "Wybierz projekt" })
     .getByRole("button", { name: project.title }).click();
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await expect(
+    panel.getByRole("region", { name: "Ostrzeżenie przed starterem" }),
+  ).toBeVisible();
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   await expect(panel.getByLabel("Zawartość pliku")).toBeVisible();
   const saved = await savedState(page);
   for (const ref of refs) {

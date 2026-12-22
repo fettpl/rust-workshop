@@ -34,6 +34,9 @@ test("downloads the Cargo starter, separates reference help and preserves it aft
   await expect(panel.getByLabel("Zawartość pliku")).toContainText(
     'edition = "2024"',
   );
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   const started = page.waitForEvent("download");
   await panel.getByRole("link", { name: "Pobierz pakiet startowy" }).click();
   const download = await started;

@@ -395,6 +395,9 @@ test("with_mut model and primary preserve the old v2 prefix and mobile state", a
     .getByRole("button", { name: project.title })
     .click();
   const packagePanel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await packagePanel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   const starterDownload = page.waitForEvent("download");
   await packagePanel
     .getByRole("link", { name: "Pobierz pakiet startowy" })

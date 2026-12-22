@@ -211,6 +211,9 @@ test("Frame maintenance stays optional, resumable, and separate from coding cred
     .getByRole("button", { name: project.title })
     .click();
   const panel = page.getByRole("region", { name: "Pakiet Cargo" });
+  await panel
+    .getByRole("button", { name: "Otwórz starter z pomocą", exact: true })
+    .click();
   const downloading = page.waitForEvent("download");
   await panel.getByRole("link", { name: "Pobierz pakiet startowy" }).click();
   const download = await downloading;

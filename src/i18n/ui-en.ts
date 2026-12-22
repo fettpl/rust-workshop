@@ -437,6 +437,13 @@ export const englishUi: Readonly<Record<string, string>> = {
     "Why did mastery change, and why did this task return to the queue?",
   "Brak zaplanowanej powtórki": "No review scheduled",
   "Pakiet Cargo": "Cargo package",
+  "Ostrzeżenie przed starterem": "Starter access warning",
+  "Starter zawiera rozwiązania tych zadań":
+    "The starter contains solutions for these tasks",
+  "Podgląd lub pobranie startera zapisze pomoc w wymienionych zadaniach. Spróbuj najpierw samodzielnie albo świadomie otwórz starter z pomocą.":
+    "Previewing or downloading this starter records help for the listed tasks. Try independently first, or knowingly open the starter with help.",
+  "Spróbuj najpierw samodzielnie": "Try independently first",
+  "Otwórz starter z pomocą": "Open starter with help",
   "Otwieranie pakietu…": "Opening package…",
   "OD EDYTORA DO TERMINALA": "FROM EDITOR TO TERMINAL",
   "Pakiet zawiera pliki ćwiczenia. Swoje rozwiązania z edytora możesz przenieść do nich po rozpakowaniu. Pobranie plików ani uruchomienie Cargo poza aplikacją nie zalicza automatycznie lekcji.":
