@@ -10,7 +10,9 @@ import type {
   UserState,
 } from "@/domain/types";
 
-export const MAX_IMPORT_BYTES = 20_000_000;
+// Allow older JSON backups above the former 20 MB cap. Larger histories
+// remain downloadable as raw data, but cannot be offered as restorable.
+export const MAX_IMPORT_BYTES = 64_000_000;
 const DEFAULT_APP_VERSION = "0.1.0";
 
 const masteryLevels = [
@@ -411,12 +413,27 @@ export function exportState(state: UserState): string {
   });
 }
 
-export function importState(text: string): UserState {
-  if (
-    typeof text !== "string" ||
-    new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES
-  )
-    throw new Error("Import jest zbyt duży");
+/** The size check and the download must refer to the same UTF-8 bytes. */
+export function prepareBackup(state: UserState) {
+  const blob = new Blob([exportState(state)], { type: "application/json" });
+  return { blob, restorable: blob.size <= MAX_IMPORT_BYTES };
+}
+
+export function importState(input: string | Uint8Array): UserState {
+  let text: string;
+  if (typeof input === "string") {
+    if (input.length > MAX_IMPORT_BYTES || new TextEncoder().encode(input).byteLength > MAX_IMPORT_BYTES)
+      throw new Error("Import jest zbyt duży");
+    text = input;
+  } else {
+    if (!(input instanceof Uint8Array) || input.byteLength > MAX_IMPORT_BYTES)
+      throw new Error("Import jest zbyt duży");
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(input);
+    } catch {
+      throw new Error("Import nie zawiera poprawnego UTF-8");
+    }
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -429,6 +446,8 @@ export function importState(text: string): UserState {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
     throw new Error("Import musi być kopertą stanu");
   const envelope = parsed as Record<string, unknown>;
+  if ("backupVersion" in envelope)
+    throw new Error("Nieobsługiwana wersja koperty odtwarzania");
   if (
     "schemaVersion" in envelope &&
     envelope.schemaVersion !== 2 &&

@@ -26,7 +26,7 @@ The direct packages in `package.json` currently report these licenses in
 | Package | Version | License | Upstream |
 | --- | ---: | --- | --- |
 | `@monaco-editor/react` | 4.7.0 | MIT | <https://github.com/suren-atoyan/monaco-react> |
-| `dompurify` | 3.4.18 | MPL-2.0 OR Apache-2.0 | <https://github.com/cure53/DOMPurify> |
+| `dompurify` | 3.5.0 | MPL-2.0 OR Apache-2.0 | <https://github.com/cure53/DOMPurify> |
 | `idb` | 8.0.4 | ISC | <https://github.com/jakearchibald/idb> |
 | `lucide-react` | 1.77.0 | ISC | <https://github.com/lucide-icons/lucide> |
 | `monaco-editor` | 0.57.0 | MIT | <https://github.com/microsoft/monaco-editor> |
@@ -50,7 +50,7 @@ The direct packages in `package.json` currently report these licenses in
 | `tailwindcss` | 4.3.3 | MIT | <https://github.com/tailwindlabs/tailwindcss> |
 | `tsx` | 4.23.15 | MIT | <https://github.com/privatenumber/tsx> |
 | `typescript` | 6.0.3 | Apache-2.0 | <https://github.com/microsoft/TypeScript> |
-| `vite` | 8.3.5 | MIT | <https://github.com/vitejs/vite> |
+| `vite` | 8.4.5 | MIT | <https://github.com/vitejs/vite> |
 | `vitest` | 5.0.5 | MIT | <https://github.com/vitest-dev/vitest> |
 
 ## Bundled and transitive obligations
@@ -64,10 +64,10 @@ The locked graph includes packages whose notices need separate preservation:
   distribution containing these assets must retain and verify the same notices;
   setup-file agreement alone does not prove a browser delivered them.
 - The served Monaco AMD chunk replaces its embedded DOMPurify factory with the
-  official 3.4.18 AMD singleton during staged asset generation. Its unchanged
+  official 3.5.0 AMD singleton during staged asset generation. Its unchanged
   license is copied to `public/monaco/DOMPurify-LICENSE`; artifact headers and
   source map are retained. Installed dormant Monaco ESM remains upstream stock.
-- `dompurify` 3.4.18 is `MPL-2.0 OR Apache-2.0`; `marked` is MIT. Both are
+- `dompurify` 3.5.0 is `MPL-2.0 OR Apache-2.0`; `marked` is MIT. Both are
   dependencies of the copied Monaco editor package.
 - `caniuse-lite` 1.0.30001819 is CC BY 4.0. It is pulled into the Next.js
   toolchain and must retain its attribution/license notice where distributed.

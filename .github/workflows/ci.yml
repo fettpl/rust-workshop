@@ -81,6 +81,8 @@ jobs:
           NODE
       - name: Prepare locked Tokio dependencies for offline native checks
         run: cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+      - name: Prepare the locked feature observation for offline manifest checks
+        run: cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
       - name: Test native runtime version minimums
         run: npm run test:sharp-runtime
       - name: Verify Linux sharp native runtime and SVG decoder
@@ -251,6 +253,8 @@ jobs:
       - run: npm ci
       - name: Prepare locked Tokio dependencies for offline native checks
         run: cargo fetch --locked --manifest-path scripts/fixtures/tokio-runtime-1.54.1/Cargo.toml
+      - name: Prepare the locked feature observation for offline manifest checks
+        run: cargo fetch --locked --manifest-path scripts/fixtures/feature-observation/Cargo.toml
       - run: npm run content:guessing -- --fetch --msrv
       - run: npm run content:property -- --fetch --msrv
       - run: npm run content:tokio -- --fetch

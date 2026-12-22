@@ -383,13 +383,22 @@ export const englishUi: Readonly<Record<string, string>> = {
   "Dziś zauważyłem, że…": "Today I noticed that…",
   "Eksport zawiera kod, odpowiedzi, notatki i cały postęp.":
     "The export contains your code, answers, notes, and all progress.",
+  "Pobrano surową kopię. Zachowaj plik poza aplikacją.":
+    "Raw copy downloaded. Keep this file outside the app.",
+  "Pobierz surową kopię ratunkową": "Download raw rescue copy",
+  "Kopia ma {0} bajtów. Możesz ją odtworzyć w aplikacji.":
+    "This backup is {0} bytes. You can restore it in the app.",
+  "Ta historia ma {0} bajtów i przekracza limit odtwarzania wynoszący {1} bajtów. Eksportuj ją jako surową kopię ratunkową.":
+    "This history is {0} bytes and exceeds the {1}-byte restore limit. Export it as a raw rescue copy.",
+  "Nie udało się obliczyć rozmiaru eksportu.":
+    "The export size could not be calculated.",
   "Nie udało się przygotować eksportu. Bieżąca sesja pozostaje otwarta.":
     "The export could not be prepared. Your current session is still open.",
   "Sprawdzanie pliku…": "Checking file…",
   "Plik sprawdzony. Możesz teraz zatwierdzić zastąpienie bieżącego postępu.":
     "File checked. You can now confirm replacing your current progress.",
-  "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza limit 20 MB. Bieżące dane pozostały bez zmian.":
-    "The file has an invalid format, an unsupported version, or exceeds the 20 MB limit. Your current data is intact.",
+  "Plik ma niepoprawny format, nieobsługiwaną wersję lub przekracza limit {0} bajtów. Bieżące dane pozostały bez zmian.":
+    "The file has an invalid format, an unsupported version, or exceeds the {0}-byte limit. Your current data is intact.",
   "USTAWIENIA / TWOJE DANE": "SETTINGS / YOUR DATA",
   "Warsztat na Twoich zasadach.": "Your workshop, your way.",
   "Wygląd i dostępność": "Appearance and accessibility",

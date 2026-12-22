@@ -143,7 +143,7 @@ for (const trustedTypes of [true, false]) {
       body: JSON.stringify(fixed, null, 2),
       contentType: "application/json",
     });
-    expect(fixed.version).toBe("3.4.18");
+    expect(fixed.version).toBe("3.5.0");
     expect(fixed.singleton).toBe(true);
     expect(fixed.reconstructed).not.toContain("${workshopSecurityProbe}");
     expect(fixed.supported).toBe(true);
@@ -169,7 +169,7 @@ test("a new-worker-controlled reload ignores recreated old runtime caches and wo
     for (const registration of await navigator.serviceWorker.getRegistrations())
       await registration.unregister();
     for (const name of await caches.keys()) await caches.delete(name);
-    const old = await caches.open("rust-workshop-v31");
+    const old = await caches.open("rust-workshop-v32");
     await old.put(
       "/monaco/vs/dompurify-fixed.js",
       new Response("stale-vulnerable-runtime"),
@@ -192,7 +192,7 @@ test("a new-worker-controlled reload ignores recreated old runtime caches and wo
       r.text(),
     );
     // Model an older in-flight handler reopening its deleted generation after activation.
-    const old = await caches.open("rust-workshop-v31");
+    const old = await caches.open("rust-workshop-v32");
     await old.put(
       "/monaco/vs/dompurify-fixed.js",
       new Response("stale-vulnerable-runtime"),
@@ -208,9 +208,10 @@ test("a new-worker-controlled reload ignores recreated old runtime caches and wo
     };
   });
   expect(migration.controlled).toBe(true);
-  expect(migration.names).toContain("rust-workshop-v32");
-  expect(migration.names).not.toContain("rust-workshop-v31");
-  expect(migration.repaired).toContain("DOMPurify 3.4.18");
+  expect(migration.names).toContain("rust-workshop-v33");
+  expect(migration.names).not.toContain("rust-workshop-v32");
+  expect(migration.repaired).toContain("DOMPurify 3.5.0");
+  expect(sha256(migration.repaired)).toBe(contract.fixed);
   expect(migration.current).toBe(migration.repaired);
   await context.setOffline(true);
   try {
