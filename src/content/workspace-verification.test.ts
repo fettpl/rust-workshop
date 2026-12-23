@@ -29,6 +29,16 @@ import { frameProtocolPackage } from "./projects/frame-protocol";
 import { projectFiles } from "../domain/project-package";
 import predecessor from "./fixtures/frame-protocol-pre-a6-projection.json";
 
+it("budgets the full MSRV job for workspace, archive and curriculum checks", () => {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const job = workflow.split("\n  workspace-msrv:\n")[1]?.split(/\n  \S/)[0];
+  expect(job).toMatch(/^    timeout-minutes: 45$/m);
+  expect(job).toContain("- run: npm run content:workspace -- --fetch --msrv");
+  expect(job).toContain("- run: npm run content:cargo -- --msrv");
+  expect(job).toMatch(/^      - run: npm run content:rust$/m);
+  expect(job).toContain("- run: npm run content:manifests -- --msrv");
+});
+
 // A fixed repository-authored fixture. Cargo reads metadata; no learner code runs.
 const root = mkdtempSync(join(tmpdir(), "rust-workshop-metadata-test-"));
 const members = ["crates/frame-protocol", "crates/frame-probe"];

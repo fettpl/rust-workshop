@@ -16,7 +16,7 @@ The configured job timeouts are part of the current contract:
 | Check                                 | Runner and scope                                                                                       | Timeout |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------: |
 | `verify`                              | Ubuntu stable Node/Rust; app, content, trusted fixtures, build, production browser, and offline checks |  60 min |
-| `workspace-msrv`                      | Ubuntu exact MSRV verifiers (Rust 1.85.0 and Durable Log on 1.89.0)                                                  |  30 min |
+| `workspace-msrv`                      | Ubuntu exact MSRV verifiers (Rust 1.85.0 and Durable Log on 1.89.0)                                    |  45 min |
 | `mini-grep-fuzz`                      | Ubuntu nightly campaign plus stable/MSRV replay                                                        |  20 min |
 | `profile-evidence`                    | Ubuntu stable Callgrind and DHAT evidence                                                              |  25 min |
 | `allocation-evidence` (stable Ubuntu) | Ubuntu stable allocation evidence                                                                      |  25 min |
@@ -90,6 +90,11 @@ Durable Log Retry use exact Rust `1.89.0`, which their bundled SQLite dependency
 requires. The offline archive verifier `content:cargo -- --msrv` selects the
 minimum for each project. The job also fetches the fixed Tokio lockfile before
 offline native checks. Both jobs run the authored property contract verifier.
+
+The 45-minute limit covers the entire job. The previous 30-minute limit
+repeatedly stopped `content:rust` after the serial package checks, before
+the manifest and assessment suites could run. Individual verifier timeouts
+and failure conditions stay in force.
 
 `mini-grep-fuzz` installs the pinned nightly distribution
 `nightly-2026-08-08`, exact Rust `1.85.0`, and `cargo-fuzz 0.13.2`. The nightly
