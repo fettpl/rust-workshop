@@ -231,7 +231,9 @@ jobs:
 
   workspace-msrv:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Serial package checks can consume most of 30 minutes before content:rust.
+    # Leave room for the curriculum, manifests and final assessment suites.
+    timeout-minutes: 45
     steps:
       # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

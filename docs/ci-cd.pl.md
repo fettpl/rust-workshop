@@ -16,7 +16,7 @@ macierzy. Podane limity czasu są częścią bieżącego kontraktu.
 | Kontrola | Środowisko i zakres | Limit czasu |
 | --- | --- | ---: |
 | `verify` | Ubuntu, stabilne Node i Rust. Aplikacja, kurs, zaufane materiały testowe, build, przeglądarka produkcyjna i tryb offline | 60 min |
-| `workspace-msrv` | Ubuntu, dokładne MSRV. Rust 1.85.0 oraz 1.89.0 dla Durable Log | 30 min |
+| `workspace-msrv` | Ubuntu, dokładne MSRV. Rust 1.85.0 oraz 1.89.0 dla Durable Log | 45 min |
 | `mini-grep-fuzz` | Kampania nightly na Ubuntu oraz odtworzenie na stable i MSRV | 20 min |
 | `profile-evidence` | Ubuntu stable, wyniki Callgrind i DHAT | 25 min |
 | `allocation-evidence` (stable Ubuntu) | Ubuntu stable, wyniki alokacji | 25 min |
@@ -96,6 +96,11 @@ przez zależność z dołączonym SQLite. Polecenie `content:cargo -- --msrv`
 wybiera minimum danego projektu. Zadanie pobiera też przypięty profil
 Tokio przed kontrolami natywnymi offline. Bieżące zadanie stable i zadanie MSRV uruchamiają weryfikator
 autorskich testów własności.
+
+Limit 45 minut dotyczy całego zadania. Poprzedni limit 30 minut wielokrotnie
+przerywał `content:rust` po kolejnych kontrolach pakietów, zanim rozpoczęły
+się kontrole manifestów i testy oceniania. Limity czasu i warunki błędu
+poszczególnych weryfikatorów pozostają bez zmian.
 
 `mini-grep-fuzz` instaluje przypięty `nightly-2026-08-08`, dokładnie Rust
 `1.85.0` oraz `cargo-fuzz 0.13.2`. Kampania nightly i odtworzenie na
