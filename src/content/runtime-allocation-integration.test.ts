@@ -73,10 +73,20 @@ it("keeps the allocation verifier and matrix bounded to authored evidence", () =
     "verify-allocations.ts",
   );
   const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
-  expect(workflow).toContain("allocation-evidence:");
-  expect(workflow).toContain("content:allocations -- --fetch");
-  expect(workflow).toContain("content:allocations -- --fetch --msrv");
-  expect(workflow).toContain("os: macos-latest");
+  const job = workflow.split("\n  allocation-evidence:\n")[1]?.split(/\n  \S/)[0];
+  expect(job).toContain("content:allocations -- --fetch --msrv");
+  expect(job).toContain(
+    [
+      "- os: macos-latest",
+      "            toolchain: stable",
+      '            verifier: "npm run content:allocations -- --fetch"',
+      "            artifact: allocation-stable-macos",
+    ].join("\n"),
+  );
+  expect(job).toContain(
+    "runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}",
+  );
+  expect(job).toContain("- run: ${{ matrix.verifier }}");
 });
 
 it("keeps async lending follow-up assertions specific and honest", () => {

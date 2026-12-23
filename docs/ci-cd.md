@@ -21,7 +21,7 @@ The configured job timeouts are part of the current contract:
 | `profile-evidence`                    | Ubuntu stable Callgrind and DHAT evidence                                                              |  25 min |
 | `allocation-evidence` (stable Ubuntu) | Ubuntu stable allocation evidence                                                                      |  25 min |
 | `allocation-evidence` (MSRV Ubuntu)   | Ubuntu Rust 1.85.0 allocation evidence                                                                 |  25 min |
-| `allocation-evidence` (stable macOS)  | macOS stable allocation evidence                                                                       |  25 min |
+| `allocation-evidence` (stable macOS)  | macOS 26 Intel, stable Rust allocation evidence                                                         |  25 min |
 | `miri-safety`                         | Ubuntu stable, MSRV, and pinned nightly native proof                                                   |  60 min |
 | `unsafe-borrowed-memory` (stable)     | Repository-authored fixture on stable Rust                                                             |  30 min |
 | `unsafe-borrowed-memory` (MSRV)       | Repository-authored fixture on Rust 1.85.0                                                             |  30 min |
@@ -114,6 +114,11 @@ baseline, candidate, and materialization-mutant processes over the fixed
 workloads. The report is bounded evidence for the authored counter; it makes
 no RSS or universal-threshold claim.
 
+The required check retains its `macos-latest` matrix name. The job runs on
+the standard `macos-26-intel` image because the Arm64 pool repeatedly
+cancelled queued jobs before a runner started. Check the report’s `target`
+field for the actual compiler host. This run covers Intel macOS only.
+
 `miri-safety` installs stable, Rust 1.85.0, and nightly
 `2026-08-08` with `miri` and `rust-src`. It prepares the Miri sysroot, writes an
 offline Cargo configuration, qualifies all selected executables and their
@@ -140,7 +145,7 @@ reviewing workflow changes.
 The tracked workflow uses `pull_request`, `push` to `main`, and manual
 `workflow_dispatch`; it has no `pull_request_target` or `workflow_run`
 consumer. Every job uses `contents: read`, checks out without persisted Git
-credentials, and runs on standard `ubuntu-latest` or `macos-latest`
+credentials, and runs on standard `ubuntu-latest` or `macos-26-intel`
 GitHub-hosted runners. It references no repository or environment secrets,
 OIDC permission, deployment environment, self-hosted runner, or publish step.
 The shell expressions use repository-defined matrix values and workspace
