@@ -21,7 +21,7 @@ macierzy. Podane limity czasu są częścią bieżącego kontraktu.
 | `profile-evidence` | Ubuntu stable, wyniki Callgrind i DHAT | 25 min |
 | `allocation-evidence` (stable Ubuntu) | Ubuntu stable, wyniki alokacji | 25 min |
 | `allocation-evidence` (MSRV Ubuntu) | Ubuntu Rust 1.85.0, wyniki alokacji | 25 min |
-| `allocation-evidence` (stable macOS) | macOS stable, wyniki alokacji | 25 min |
+| `allocation-evidence` (stable macOS) | macOS 26 na procesorze Intel, stabilny Rust, wyniki alokacji | 25 min |
 | `miri-safety` | Ubuntu, kontrole natywne na stable, MSRV i przypiętym nightly | 60 min |
 | `unsafe-borrowed-memory` (stable) | Autorskie materiały testowe na stabilnym Ruście | 30 min |
 | `unsafe-borrowed-memory` (MSRV) | Autorskie materiały testowe na Rust 1.85.0 | 30 min |
@@ -121,6 +121,12 @@ offline. Porównuje osobne procesy wersji bazowej, kandydata i mutacji
 wymuszającej materializację na ustalonych obciążeniach. Raport dotyczy
 autorskiego licznika. RSS i uogólnione progi wymagają odrębnych pomiarów.
 
+Wymagana kontrola zachowuje nazwę `macos-latest` w macierzy. Zadanie działa
+na standardowym obrazie `macos-26-intel`, ponieważ GitHub wielokrotnie
+anulował zadania oczekujące na wolną maszynę Arm64. Pole `target` w raporcie
+wskazuje platformę kompilatora. Ta kontrola obejmuje wyłącznie macOS na
+procesorach Intel.
+
 `miri-safety` instaluje stable, Rust 1.85.0 i nightly `2026-08-08`
 z `miri` oraz `rust-src`. Przygotowuje sysroot Miri, zapisuje konfigurację
 Cargo offline, kwalifikuje wybrane pliki wykonywalne i wersje, odnotowuje
@@ -147,7 +153,7 @@ uwierzytelniających i brak uprzywilejowanego `pull_request_target`.
 `workflow_dispatch`. Nie ma obsługi `pull_request_target` ani
 `workflow_run`. Każde zadanie ma `contents: read`, pobiera kod bez
 utrwalania danych uwierzytelniających Git i działa na standardowym
-`ubuntu-latest` lub `macos-latest` dostarczanym przez GitHub. Workflow
+`ubuntu-latest` lub `macos-26-intel` dostarczanym przez GitHub. Workflow
 nie odwołuje się do sekretów repozytorium ani środowiska, uprawnień OIDC,
 środowisk wdrożeniowych, własnych maszyn wykonawczych ani publikacji.
 Wyrażenia powłoki korzystają z ustalonych wartości macierzy i ścieżek

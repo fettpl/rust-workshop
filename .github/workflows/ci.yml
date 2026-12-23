@@ -431,7 +431,9 @@ jobs:
             toolchain: stable
             verifier: "npm run content:allocations -- --fetch"
             artifact: allocation-stable-macos
-    runs-on: ${{ matrix.os }}
+    # Keep the protected matrix check name. Use the standard Intel pool to
+    # avoid arm64 queue cancellations. The report records the rustc host.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
